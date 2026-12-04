@@ -1,0 +1,9 @@
+{% extends "movil/base_movil.html" %}
+{% block titulo %}Nuevo compromiso{% endblock %}
+{% block encabezado %}Nuevo compromiso{% endblock %}
+{% block contenido %}
+<form method="post" novalidate>{% csrf_token %}
+  {% include "includes/form.html" %}
+  <button class="btn btn-primary btn-grande w-100">Ingresar al Tubo</button>
+</form>
+{% endblock %}

@@ -1,0 +1,18 @@
+{% load sgr %}<div class="card"><div class="table-responsive"><table class="table table-hover mb-0">
+  <thead><tr><th>Código</th><th>Solicitud</th><th>Solicitante</th><th>Territorio</th><th>Responsable</th><th>Fecha comp.</th><th>Estado</th><th>Validación</th></tr></thead>
+  <tbody>
+  {% for c in pagina %}
+  <tr class="{% if c.vencido %}fila-vencida{% endif %}">
+    <td><a class="codigo" href="{% url 'gestion:compromiso' c.pk %}">{{ c.codigo }}</a></td>
+    <td>{{ c.descripcion|truncatechars:60 }}<div class="small text-muted">{{ c.get_origen_display }}{% if c.area_apoyo %} · Apoyo: {{ c.area_apoyo }}{% endif %}</div></td>
+    <td>{{ c.solicitante_nombre }}{% if c.solicitante_rut %}<div class="small text-muted codigo">{{ c.solicitante_rut }}</div>{% endif %}</td>
+    <td class="small">{{ c.territorio|default:"—" }}</td>
+    <td>{{ c.responsable.get_full_name }}{% if user.ve_todas_las_delegaciones %}<div class="small text-muted">{{ c.delegacion }}</div>{% endif %}</td>
+    <td class="text-nowrap">{{ c.fecha_compromiso|date:"d-m-Y" }}
+      {% if c.vencido %}<div><span class="badge text-bg-danger">Vencido</span></div>{% elif c.por_vencer %}<div><span class="badge text-bg-warning">Por vencer</span></div>{% endif %}</td>
+    <td><span class="badge text-bg-{{ c.estado|clase_estado }}">{{ c.get_estado_display }}</span></td>
+    <td>{% if c.estado == 'REALIZADO' %}<span class="badge text-bg-{{ c.estado_validacion|clase_estado }}">{{ c.get_estado_validacion_display }}</span>{% else %}<span class="text-muted small">—</span>{% endif %}</td>
+  </tr>
+  {% empty %}<tr><td colspan="8" class="text-center text-muted py-4">No hay compromisos con estos filtros.</td></tr>{% endfor %}
+  </tbody></table></div>
+  <div class="card-footer bg-white d-flex justify-content-between align-items-center"><span class="small text-muted">{{ pagina.paginator.count }} compromiso(s)</span>{% include "includes/paginacion.html" %}</div></div>

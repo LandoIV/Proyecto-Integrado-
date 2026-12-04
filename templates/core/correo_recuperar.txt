@@ -1,0 +1,10 @@
+Hola {{ user.first_name }},
+
+Recibimos una solicitud para restablecer su contraseña del SGR.
+Use el siguiente enlace (válido por 1 hora):
+
+{{ protocol }}://{{ domain }}{% url 'core:recuperar_confirmar' uidb64=uid token=token %}
+
+Si usted no lo solicitó, ignore este mensaje: su contraseña no cambiará.
+
+SGR · Delegaciones Municipales

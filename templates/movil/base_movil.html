@@ -1,0 +1,39 @@
+{% load static %}<!doctype html>
+<html lang="es">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <meta name="theme-color" content="#b3121b">
+  <meta name="mobile-web-app-capable" content="yes">
+  <meta name="apple-mobile-web-app-capable" content="yes">
+  <meta name="apple-mobile-web-app-title" content="SGR">
+  <title>{% block titulo %}SGR{% endblock %} · SGR móvil</title>
+  <link rel="manifest" href="/manifest.webmanifest">
+  <link rel="icon" href="{% static 'img/icono-192.png' %}">
+  <link rel="apple-touch-icon" href="{% static 'img/icono-192.png' %}">
+  <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/css/bootstrap.min.css" rel="stylesheet" integrity="sha384-QWTKZyjpPEjISv5WaRU9OFeRpok6YctnYmDr5pNlyT2bRjXh0JMhjY6hW+ALEwIH" crossorigin="anonymous">
+  <link href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.11.3/font/bootstrap-icons.min.css" rel="stylesheet" integrity="sha384-XGjxtQfXaH2tnPFa9x+ruJTuLE3Aa6LhHSWRr1XeTyhezb4abCG4ccI5AkVDxqC+" crossorigin="anonymous">
+  <link href="{% static 'css/sgr.css' %}" rel="stylesheet">
+</head>
+<body class="movil">
+<header class="movil-top d-flex align-items-center gap-2">
+  {% block volver %}{% endblock %}
+  <h1 class="flex-grow-1">{% block encabezado %}SGR{% endblock %}</h1>
+  <span class="small opacity-75">{{ user.first_name }}</span>
+</header>
+<main class="container py-3" id="contenido">
+  {% for m in messages %}<div class="alert alert-{% if m.tags == 'error' %}danger{% else %}{{ m.tags }}{% endif %} py-2 small" role="alert">{{ m }}</div>{% endfor %}
+  {% block contenido %}{% endblock %}
+</main>
+{% with n=request.resolver_match.url_name %}
+<nav class="movil-nav" aria-label="Navegación de la app">
+  <a href="{% url 'movil:inicio' %}" class="{% if n == 'inicio' %}activo{% endif %}"><i class="bi bi-house"></i>Inicio</a>
+  <a href="{% url 'movil:tubo' %}" class="{% if n == 'tubo' or n == 'compromiso' %}activo{% endif %}"><i class="bi bi-kanban"></i>Mi Tubo</a>
+  <a href="{% url 'movil:compromiso_nuevo' %}" class="{% if n == 'compromiso_nuevo' %}activo{% endif %}"><i class="bi bi-plus-circle-fill"></i>Compromiso</a>
+  <a href="{% url 'movil:actividad_nueva' %}" class="{% if n == 'actividad_nueva' %}activo{% endif %}"><i class="bi bi-camera"></i>Actividad</a>
+  <a href="{% url 'panel:inicio' %}"><i class="bi bi-display"></i>Web</a>
+</nav>
+{% endwith %}
+<script src="{% static 'js/sgr.js' %}"></script>
+</body>
+</html>

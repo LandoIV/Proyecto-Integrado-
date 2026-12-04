@@ -1,0 +1,113 @@
+[
+  {
+    "usuarios": 10,
+    "ingresos_ok": 10,
+    "solicitudes": 240,
+    "errores": 0,
+    "duracion_s": 6.73,
+    "rps": 35.7,
+    "p50_ms": 233,
+    "p95_ms": 629,
+    "max_ms": 1026,
+    "pantallas": {
+      "Dashboard": {
+        "p50_ms": 413,
+        "p95_ms": 613
+      },
+      "Tubo": {
+        "p50_ms": 524,
+        "p95_ms": 873
+      },
+      "Búsqueda dinámica": {
+        "p50_ms": 155,
+        "p95_ms": 320
+      },
+      "Actividades": {
+        "p50_ms": 244,
+        "p95_ms": 380
+      },
+      "App móvil": {
+        "p50_ms": 211,
+        "p95_ms": 482
+      },
+      "Tubo móvil": {
+        "p50_ms": 109,
+        "p95_ms": 266
+      }
+    }
+  },
+  {
+    "usuarios": 25,
+    "ingresos_ok": 25,
+    "solicitudes": 600,
+    "errores": 0,
+    "duracion_s": 8.66,
+    "rps": 69.3,
+    "p50_ms": 266,
+    "p95_ms": 824,
+    "max_ms": 1461,
+    "pantallas": {
+      "Dashboard": {
+        "p50_ms": 409,
+        "p95_ms": 992
+      },
+      "Tubo": {
+        "p50_ms": 665,
+        "p95_ms": 1015
+      },
+      "Búsqueda dinámica": {
+        "p50_ms": 158,
+        "p95_ms": 281
+      },
+      "Actividades": {
+        "p50_ms": 378,
+        "p95_ms": 682
+      },
+      "App móvil": {
+        "p50_ms": 204,
+        "p95_ms": 370
+      },
+      "Tubo móvil": {
+        "p50_ms": 129,
+        "p95_ms": 293
+      }
+    }
+  },
+  {
+    "usuarios": 50,
+    "ingresos_ok": 49,
+    "solicitudes": 1200,
+    "errores": 0,
+    "duracion_s": 17.28,
+    "rps": 69.4,
+    "p50_ms": 515,
+    "p95_ms": 1628,
+    "max_ms": 2472,
+    "pantallas": {
+      "Dashboard": {
+        "p50_ms": 814,
+        "p95_ms": 1966
+      },
+      "Tubo": {
+        "p50_ms": 1388,
+        "p95_ms": 1898
+      },
+      "Búsqueda dinámica": {
+        "p50_ms": 269,
+        "p95_ms": 524
+      },
+      "Actividades": {
+        "p50_ms": 869,
+        "p95_ms": 1264
+      },
+      "App móvil": {
+        "p50_ms": 359,
+        "p95_ms": 656
+      },
+      "Tubo móvil": {
+        "p50_ms": 272,
+        "p95_ms": 564
+      }
+    }
+  }
+]

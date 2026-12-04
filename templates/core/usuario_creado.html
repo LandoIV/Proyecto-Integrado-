@@ -1,0 +1,13 @@
+{% extends "base.html" %}
+{% block titulo %}Contraseña temporal{% endblock %}
+{% block contenido %}
+<div class="row justify-content-center"><div class="col-12 col-md-8 col-lg-6"><div class="card"><div class="card-body p-4">
+  <h1 class="h5">{% if restablecida %}Contraseña restablecida{% else %}Usuario creado{% endif %}</h1>
+  <p><strong>{{ usuario.get_full_name }}</strong> ({{ usuario.username }}) · {{ usuario.get_rol_display }}</p>
+  <div class="alert alert-warning">
+    Contraseña temporal: <span class="codigo fs-5 user-select-all">{{ temporal }}</span><br>
+    <small>Entréguela al usuario por un canal seguro. No volverá a mostrarse y deberá cambiarse en el primer ingreso.</small>
+  </div>
+  <a class="btn btn-primary" href="{% url 'core:usuarios' %}">Volver a usuarios</a>
+</div></div></div></div>
+{% endblock %}

@@ -1,0 +1,473 @@
+<!doctype html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<title>Informe Final · SGR · Sistema de Gestión de Resultados</title>
+<link rel="stylesheet" href="estilo_doc.css">
+</head>
+<body>
+
+<!-- ============================================================ PORTADA -->
+<section class="portada">
+  <div>
+    <div class="franja"></div>
+    <div class="institucion">INACAP · Área Tecnología de la Información y Ciberseguridad<br>Analista Programador · Proyecto Integrado</div>
+  </div>
+  <div>
+    <div class="titulo">SGR · Sistema de Gestión de Resultados para Delegaciones Municipales</div>
+    <div class="subtitulo">Informe Final del Proyecto · Evaluación 4 (Unidad 4)</div>
+    <p style="margin-top:6mm;color:#5c636a;text-align:left">Documentación final, Manual de Usuario, Manual de Instalación e Informe de Pruebas de la solución web y móvil.</p>
+  </div>
+  <table class="datos">
+    <tr><td>Estudiante</td><td><span class="completar">[Nombre del estudiante]</span> (trabajo individual)</td></tr>
+    <tr><td>Docente</td><td><span class="completar">[Nombre del docente]</span></td></tr>
+    <tr><td>Sede</td><td><span class="completar">[Sede]</span></td></tr>
+    <tr><td>Cliente</td><td>Delegaciones Municipales (Avenida del Mar, Centro, La Antena, Las Compañías, La Pampa y Rural)</td></tr>
+    <tr><td>Versión del sistema</td><td>SGR 1.0.0</td></tr>
+    <tr><td>Fecha</td><td>Diciembre de 2026</td></tr>
+  </table>
+</section>
+
+<!-- ============================================================ ÍNDICE -->
+<section class="indice">
+<h1 class="sin-salto" style="break-before:page">Índice</h1>
+<ol>
+  <li><a href="#intro">1. Introducción</a></li>
+  <li><a href="#valor">2. Propuesta de valor</a></li>
+  <li><a href="#tecnica">3. Características técnicas de la solución</a>
+    <ol><li><a href="#arq">3.1 Arquitectura</a></li><li><a href="#modulos">3.2 Módulos y funcionalidades</a></li>
+    <li><a href="#datos">3.3 Modelo de datos</a></li><li><a href="#reglas">3.4 Reglas de negocio y cálculo del semáforo</a></li>
+    <li><a href="#seguridad">3.5 Seguridad</a></li><li><a href="#normas">3.6 Normativas y estándares aplicados</a></li></ol></li>
+  <li><a href="#manual-usuario">4. Manual de Usuario</a></li>
+  <li><a href="#manual-instalacion">5. Manual de Instalación</a></li>
+  <li><a href="#pruebas">6. Informe de Pruebas</a>
+    <ol><li><a href="#p-func">6.1 Pruebas funcionales</a></li><li><a href="#p-seg">6.2 Pruebas de seguridad (OWASP Top 10)</a></li>
+    <li><a href="#p-carga">6.3 Pruebas de carga y estrés</a></li><li><a href="#p-infra">6.4 Pruebas de infraestructura</a></li>
+    <li><a href="#p-hallazgos">6.5 Hallazgos y correcciones</a></li></ol></li>
+  <li><a href="#resultados">7. Resultados y conclusiones</a></li>
+  <li><a href="#biblio">8. Bibliografía</a></li>
+</ol>
+<div class="nota" style="margin-top:8mm"><strong>Documento complementario:</strong> el Plan de Mantención se entrega como documento independiente («Plan de Mantención SGR»), según la pauta de la Evaluación 4.</div>
+</section>
+
+<!-- ============================================================ 1. INTRODUCCIÓN -->
+<h1 id="intro">1. Introducción</h1>
+<p>Las Delegaciones Municipales atienden a diario a vecinos y organizaciones comunitarias: reciben solicitudes, realizan visitas a terreno, se reúnen con juntas de vecinos y comprometen gestiones con otras unidades municipales. Hasta ahora esa gestión se registraba en matrices de Excel por funcionario, que se consolidaban a mano al final de cada período. Ese método tenía cinco problemas: los datos se duplicaban; no se sabía quién modificó un registro ni cuándo; los compromisos con vecinos quedaban dispersos y se vencían sin aviso; no existían evidencias asociadas a cada gestión; y la medición del cumplimiento llegaba tarde y dependía de criterios personales.</p>
+<p>El <strong>SGR (Sistema de Gestión de Resultados)</strong> reemplaza esas matrices por una plataforma web y una aplicación móvil que comparten una sola base de datos. El coordinador define los períodos de medición y asigna a cada funcionario sus metas y ponderaciones. Los funcionarios registran sus actividades y compromisos, desde la oficina o desde terreno, con fotografías como evidencia. El delegado valida lo registrado. El sistema calcula en línea el cumplimiento de cada persona y lo muestra con un semáforo.</p>
+<h3>Objetivo general</h3>
+<p>Implementar una solución de software segura, web y móvil, que permita planificar, registrar, validar y medir la gestión de los funcionarios de las Delegaciones Municipales, aplicando automáticamente las reglas definidas por el cliente.</p>
+<h3>Objetivos específicos</h3>
+<ol>
+  <li>Configurar períodos de medición y asignar metas ponderadas por funcionario, con validación de que la suma sea 100 %.</li>
+  <li>Registrar actividades y compromisos con reglas automáticas: máximo diario, cierre semanal, contacto obligatorio y tope de cumplimiento.</li>
+  <li>Centralizar los compromisos de cada delegación en un <em>Tubo</em> compartido, con búsqueda dinámica, alertas de vencimiento y evidencias.</li>
+  <li>Visualizar el cumplimiento y su semáforo en dashboards por perfil (Coordinador, Delegado y Funcionario).</li>
+  <li>Disponer de una aplicación móvil instalable para registrar y seguir compromisos y adjuntar fotografías desde terreno.</li>
+  <li>Asegurar la trazabilidad, la confidencialidad y la integridad de la información, conforme a OWASP y a la normativa chilena de datos personales.</li>
+</ol>
+<h3>Alcance de la versión 1.0</h3>
+<p>Incluye la gestión de usuarios y perfiles, los mantenedores (delegaciones, territorios, cargos, organizaciones, tipos de atención, ítems y períodos), la asignación de metas, el registro y la validación de actividades, el Tubo de compromisos, las evidencias, las ausencias, las felicitaciones y los reclamos, los dashboards con semáforo, la exportación a CSV, la auditoría y la aplicación móvil (PWA). No incluye la integración con otros sistemas municipales ni el registro sin conexión: la app muestra un aviso cuando no hay señal, para que no se pierdan datos.</p>
+
+<!-- ============================================================ 2. PROPUESTA DE VALOR -->
+<h1 id="valor">2. Propuesta de valor</h1>
+<p><strong>El SGR convierte el trabajo diario de las delegaciones en resultados medibles, verificables y oportunos.</strong> Cada gestión se registra una sola vez, con su evidencia, y se valida. En el mismo momento suma al cumplimiento del funcionario y de su delegación, sin consolidaciones manuales.</p>
+<table>
+  <thead><tr><th style="width:22%">Necesidad del cliente</th><th style="width:36%">Situación anterior (matrices Excel)</th><th>Cómo la resuelve el SGR</th></tr></thead>
+  <tr><td>Medir el cumplimiento</td><td>Consolidación manual al cierre del período; fórmulas distintas en cada archivo.</td><td>Cálculo automático y en línea, con una sola fórmula para todos: tope de 120 % por ítem, ponderaciones que suman 100 % y ajustes por felicitaciones y reclamos.</td></tr>
+  <tr><td>Detectar a tiempo a quién apoyar</td><td>El atraso se conocía cuando ya no había margen.</td><td>Semáforo diario que compara el avance real con lo esperado a la fecha y descuenta las ausencias justificadas.</td></tr>
+  <tr><td>Cumplir lo comprometido con vecinos</td><td>Compromisos en cuadernos o planillas personales; vencimientos sin aviso.</td><td>Tubo de compromisos compartido por la delegación, con búsqueda por código, RUT o nombre, estados y alertas de vencido o por vencer.</td></tr>
+  <tr><td>Respaldar la gestión</td><td>Sin evidencias asociadas.</td><td>Fotografías y PDF adjuntos a cada actividad o compromiso, tomados con la cámara del celular.</td></tr>
+  <tr><td>Asegurar datos confiables</td><td>Cualquiera podía editar cualquier celda; sin historial.</td><td>Validación por el delegado, registros aprobados inmutables, perfiles con permisos y auditoría de cada operación crítica.</td></tr>
+  <tr><td>Aplicar reglas en forma pareja</td><td>Reglas conocidas de palabra y aplicadas de forma desigual.</td><td>Reglas del cliente aplicadas por el sistema: 7 actividades diarias, cierre semanal, contacto obligatorio, coordinaciones que no ponderan y gestiones del delegado excluidas.</td></tr>
+</table>
+<h3>Beneficios por perfil</h3>
+<ul>
+  <li><strong>Funcionario:</strong> sabe en todo momento cuánto lleva, cuánto se espera de él y qué compromisos vencen. Registra desde el celular en terreno.</li>
+  <li><strong>Delegado:</strong> valida en una sola bandeja y ve el Tubo completo de su delegación. Informa ausencias, felicitaciones y reclamos con respaldo formal.</li>
+  <li><strong>Coordinador:</strong> configura períodos y metas, compara las seis delegaciones en un dashboard y exporta los datos sin pedir planillas a nadie.</li>
+  <li><strong>Municipio y vecinos:</strong> obtienen compromisos trazables, una mejor respuesta a las solicitudes y una evaluación de desempeño objetiva y auditable.</li>
+</ul>
+<div class="nota">Impacto esperado: el cierre de cada período pasa de días de consolidación manual a resultados disponibles en tiempo real; el 100 % de los registros que suman puntaje quedan validados y con autor identificado; y los compromisos vencidos se ven el mismo día, no al final del trimestre.</div>
+
+<!-- ============================================================ 3. CARACTERÍSTICAS TÉCNICAS -->
+<h1 id="tecnica">3. Características técnicas de la solución</h1>
+<h2 id="arq">3.1 Arquitectura</h2>
+<p>El SGR es una aplicación web monolítica modular, construida con el patrón MTV (Modelo-Plantilla-Vista) de Django. Todas las reglas de negocio y los permisos se aplican en el servidor. La aplicación móvil es una <strong>Progressive Web App</strong>: usa el mismo servidor, los mismos formularios y las mismas reglas, y se instala en Android o iOS desde el navegador, sin tienda de aplicaciones. Esto evita mantener dos códigos distintos y garantiza que la web y la app calculen lo mismo.</p>
+<div class="arq">
+  <div class="ancho"><span class="t">Clientes</span>Navegador web (escritorio) · App móvil PWA (Android / iOS): manifiesto, service worker, cámara para evidencias</div>
+  <div><span class="t">Presentación</span>Plantillas Django + Bootstrap 5 (responsivo, accesible), Chart.js 4 para gráficos, búsqueda dinámica con fetch</div>
+  <div><span class="t">Aplicación (Django 5.2)</span>core · metas · gestion · panel. Reglas, cálculo, permisos por rol y delegación, auditoría</div>
+  <div><span class="t">Datos</span>PostgreSQL 16 (producción) · SQLite (desarrollo). Evidencias en almacenamiento privado, fuera de la carpeta pública</div>
+  <div class="ancho"><span class="t">Infraestructura (AWS)</span>Nginx con TLS → Gunicorn (EC2) → Amazon RDS PostgreSQL · respaldos diarios a S3 · Docker para entornos reproducibles</div>
+</div>
+<table>
+  <thead><tr><th style="width:26%">Componente</th><th>Tecnología y justificación</th></tr></thead>
+  <tr><td>Lenguaje y framework</td><td>Python 3.13 y Django 5.2 LTS (soporte de seguridad hasta abril de 2028). Incluye ORM, que evita la inyección SQL; protección CSRF; manejo seguro de sesiones; hash de contraseñas PBKDF2; y administración.</td></tr>
+  <tr><td>Base de datos</td><td>PostgreSQL 16: transacciones ACID, integridad referencial y concurrencia. La conexión se configura con <code>DATABASE_URL</code>.</td></tr>
+  <tr><td>Interfaz</td><td>Bootstrap 5.3 y Bootstrap Icons, con el rojo institucional. Diseño responsivo desde 360 px de ancho.</td></tr>
+  <tr><td>Gráficos</td><td>Chart.js 4 (barras horizontales y líneas) y medidores HTML accesibles, con la paleta validada para daltonismo.</td></tr>
+  <tr><td>App móvil</td><td>PWA con manifiesto web, service worker (página sin conexión) e íconos. Usa la cámara mediante <code>capture="environment"</code>.</td></tr>
+  <tr><td>Servidor</td><td>Gunicorn (3 workers) detrás de Nginx con HTTPS (Let's Encrypt). Archivos estáticos servidos con WhiteNoise.</td></tr>
+  <tr><td>Calidad</td><td>76 pruebas automatizadas (unittest de Django), una prueba de carga propia y <code>check --deploy</code>.</td></tr>
+</table>
+
+<h2 id="modulos">3.2 Módulos y funcionalidades</h2>
+<table>
+  <thead><tr><th style="width:4%">#</th><th style="width:28%">Funcionalidad (pauta Eva. 4)</th><th>Implementación en el SGR</th><th style="width:20%">Perfil · ruta</th></tr></thead>
+  <tr><td>1</td><td>Configuración de Metas por Período</td><td>Períodos con tope (120 %), umbral del semáforo, mínimo exigido y valores de felicitación y reclamo. No se permiten períodos superpuestos. Un período cerrado no admite cambios.</td><td>Coordinador · <code>/mantenedores/periodos/</code></td></tr>
+  <tr><td>2</td><td>Asignación de Metas a funcionarios</td><td>Grilla de ítems por cargo, con meta y ponderación. La suma se calcula en vivo y se exige 100 %. Opción de aplicar las mismas metas a los pares del mismo cargo.</td><td>Coordinador · <code>/metas/&lt;período&gt;/asignar/&lt;funcionario&gt;/</code></td></tr>
+  <tr><td>3</td><td>Dashboard y visualización de indicadores</td><td>Cumplimiento promedio, semáforo, ranking por funcionario con líneas de «esperado hoy» y «mínimo», Tubo por estado, tendencia semanal y detalle por funcionario.</td><td>Todos · <code>/</code></td></tr>
+  <tr><td>4</td><td>Tubo de Compromisos</td><td>Agenda colectiva de la delegación. Estados Ingresado, Pendiente, En proceso y Realizado. Vencidos y por vencer. Búsqueda dinámica, historial, exportación a CSV y control de concurrencia.</td><td>Todos · <code>/gestion/tubo/</code></td></tr>
+  <tr><td>5</td><td>Adjuntar evidencias a compromisos</td><td>JPG, PNG o PDF de hasta 5 MB, con validación del contenido real del archivo. Nombre aleatorio y entrega solo a usuarios autorizados.</td><td>Responsable · detalle del compromiso o actividad</td></tr>
+  <tr><td>6</td><td>Funcionalidades del perfil Coordinador</td><td>Usuarios (con contraseña temporal), mantenedores, períodos y metas, dashboard de todas las delegaciones, validación global, auditoría y exportaciones.</td><td>Coordinador</td></tr>
+  <tr><td>7</td><td>Funcionalidades del perfil Funcionario</td><td>Panel personal con semáforo, registro y corrección de actividades, Tubo, evidencias y aviso de las actividades que no suman.</td><td>Funcionario</td></tr>
+  <tr><td>8</td><td>App móvil: registro y seguimiento de compromisos y evidencias</td><td>PWA en <code>/m/</code>: inicio con cumplimiento, «Mi Tubo» con búsqueda, nuevo compromiso, cambio de estado, foto con la cámara y registro rápido de actividades.</td><td>Funcionario y Delegado · <code>/m/</code></td></tr>
+</table>
+
+<h2 id="datos">3.3 Modelo de datos</h2>
+<p>El modelo relacional se compone de 17 tablas propias, más las de sesiones y permisos de Django. Las claves foráneas usan <code>PROTECT</code> para que no se pueda borrar información con dependencias. Además, hay restricciones de unicidad y de integridad, e índices en las consultas frecuentes.</p>
+<table>
+  <thead><tr><th style="width:24%">Entidad</th><th>Descripción y atributos principales</th></tr></thead>
+  <tr><td>Delegacion, Territorio</td><td>Estructura territorial. Un territorio pertenece a una delegación y su nombre es único dentro de ella.</td></tr>
+  <tr><td>Usuario</td><td>Inicia sesión con el RUT, validado con módulo 11. Atributos: rol (Administrador, Coordinador, Delegado, Funcionario), delegación, cargo, teléfono y la marca de cambio de contraseña obligatorio.</td></tr>
+  <tr><td>Cargo, ItemMeta</td><td>El catálogo de ítems de la matriz se asocia a cargos y define qué metas se pueden asignar a cada funcionario.</td></tr>
+  <tr><td>Periodo, AsignacionMeta</td><td>Período de medición con sus parámetros. Meta por funcionario e ítem, con cantidad y ponderación, única por período, funcionario e ítem.</td></tr>
+  <tr><td>Actividad</td><td>Código <code>ACT-AAAA-NNNNNN</code>. Registra fecha, ítem, descripción, acción, naturaleza (ejecución o coordinación), contacto, organización, estado de validación y validador.</td></tr>
+  <tr><td>Compromiso, HistorialCompromiso</td><td>Código <code>TUB-AAAA-NNNNNN</code>. Registra solicitante (nombre, RUT y teléfono), territorio, responsable, fecha comprometida, estado, validación y versión (concurrencia optimista). El historial guarda cada cambio de estado.</td></tr>
+  <tr><td>Evidencia</td><td>Archivo asociado a una actividad o a un compromiso. Una restricción CHECK impide que tenga ambos o ninguno.</td></tr>
+  <tr><td>Ausencia, Ajuste</td><td>Días no computables, que ajustan el semáforo. Felicitaciones (+0,10) y reclamos (−0,20), con respaldo formal obligatorio.</td></tr>
+  <tr><td>Organizacion, Tipo y Subtipo de atención</td><td>Organizaciones comunitarias (Ley 19.418) y clasificación de las atenciones.</td></tr>
+  <tr><td>RegistroAuditoria</td><td>Bitácora inmutable: el modelo impide modificar o eliminar sus registros.</td></tr>
+</table>
+
+<h2 id="reglas">3.4 Reglas de negocio y cálculo del semáforo</h2>
+<table>
+  <thead><tr><th style="width:42%">Regla del cliente (octubre de 2026)</th><th>Cómo se aplica</th></tr></thead>
+  <tr><td>Tope de 120 % por ítem</td><td><code>cumplimiento = min(avance / meta, tope)</code>. El tope se configura en el período.</td></tr>
+  <tr><td>Máximo 7 actividades por día</td><td>Se valida al guardar, tanto en la web como en la app.</td></tr>
+  <tr><td>Cierre semanal</td><td>La semana de lunes a domingo se puede ingresar hasta el lunes siguiente; desde el martes queda cerrada. Tampoco se aceptan fechas futuras ni períodos cerrados.</td></tr>
+  <tr><td>Las actividades donde el usuario es el delegado no cuentan</td><td>Se excluyen del avance y el sistema avisa al registrar.</td></tr>
+  <tr><td>Sin nombre y teléfono del contacto no hay puntaje</td><td>Se excluyen del avance y el sistema muestra el motivo.</td></tr>
+  <tr><td>Las coordinaciones preparatorias no ponderan</td><td>Campo «naturaleza»: solo suman las acciones realizadas.</td></tr>
+  <tr><td>Felicitaciones solo con respaldo formal, registradas por el delegado</td><td>Formulario exclusivo del delegado, con archivo de respaldo obligatorio.</td></tr>
+  <tr><td>Las ausencias ingresadas por el delegado ajustan el semáforo</td><td>Se descuentan del numerador y del denominador de lo esperado.</td></tr>
+  <tr><td>Los registros aprobados son inmutables</td><td>No se pueden editar, cambiar de estado ni recibir evidencias. Respuesta 403 si se intenta.</td></tr>
+  <tr><td>Todos ven el Tubo; solo el dueño edita</td><td>Visibilidad por delegación. Solo el responsable o creador modifica, y solo mientras no esté aprobado.</td></tr>
+  <tr><td>Búsqueda dinámica por código, RUT o nombre</td><td>Búsqueda en vivo, sin recargar la página. Acepta el RUT con o sin puntos.</td></tr>
+  <tr><td>Contraseña temporal, cambio obligatorio y recuperación</td><td>Contraseña generada al crear el usuario, que se muestra una sola vez. El cambio es obligatorio en el primer ingreso. La recuperación por correo usa un enlace que vence en 1 hora.</td></tr>
+</table>
+<div class="caja"><strong>Fórmulas del cálculo</strong> (<code>metas/calculos.py</code>)
+<pre>avance(ítem)       = actividades APROBADAS de ejecución, con nombre y teléfono, no del delegado
+                     + compromisos REALIZADOS y APROBADOS asociados al ítem
+cumplimiento(ítem) = min(avance / meta, tope)                      tope = 1,20
+resultado(ítem)    = cumplimiento × ponderación                    Σ ponderaciones = 100 %
+total              = Σ resultados + felicitaciones − reclamos       acotado entre 0 y el tope
+esperado hoy       = (días hábiles transcurridos − ausencias) / (días hábiles del período − ausencias)
+semáforo           = VERDE si total ≥ esperado; ÁMBAR si total ≥ 0,60 × esperado; ROJO en otro caso</pre></div>
+
+<h2 id="seguridad">3.5 Seguridad</h2>
+<ul>
+  <li><strong>Autenticación:</strong> ingreso con RUT y contraseña. Contraseñas con hash PBKDF2 y política de mínimo 10 caracteres, con mayúsculas, minúsculas, números y símbolos. Bloqueo de 15 minutos tras 5 intentos fallidos. Sesiones de 8 horas con cookies HttpOnly y SameSite.</li>
+  <li><strong>Autorización:</strong> permisos por rol y por delegación aplicados en el servidor. Separación de funciones: nadie valida sus propios registros.</li>
+  <li><strong>Protección de datos:</strong> las evidencias se guardan fuera de la carpeta pública, con nombres aleatorios (UUID), y se entregan solo tras verificar permisos. El contenido del archivo se valida con Pillow y con la cabecera del PDF.</li>
+  <li><strong>Cabeceras:</strong> Content-Security-Policy sin JavaScript en línea, X-Frame-Options DENY, nosniff, Referrer-Policy y Permissions-Policy. En producción, HSTS y redirección a HTTPS.</li>
+  <li><strong>Integridad:</strong> CSRF en todos los formularios, ORM parametrizado, bloqueo de redirecciones abiertas, concurrencia optimista y auditoría inmutable.</li>
+</ul>
+
+<h2 id="normas">3.6 Normativas y estándares aplicados</h2>
+<table>
+  <thead><tr><th style="width:30%">Normativa o estándar</th><th>Aplicación en el SGR</th></tr></thead>
+  <tr><td>Ley 19.628 y Ley 21.719 (protección de datos personales, Chile)</td><td>Principios de finalidad y minimización: solo se piden el nombre, el RUT y el teléfono necesarios para la gestión. Acceso restringido por delegación, trazabilidad y medidas de seguridad. La demostración usa datos ficticios.</td></tr>
+  <tr><td>Ley 21.180 (Transformación Digital del Estado)</td><td>Expediente electrónico de la gestión: registros digitales, evidencias y trazabilidad en lugar de papel y planillas.</td></tr>
+  <tr><td>OWASP Top 10 (2021) y ASVS 4.0</td><td>Controles verificados con pruebas automatizadas (sección 6.2).</td></tr>
+  <tr><td>WCAG 2.1 nivel AA</td><td>Etiquetas en todos los campos, enlace «saltar al contenido», contraste suficiente y estados que no dependen solo del color (ícono y texto en el semáforo).</td></tr>
+  <tr><td>ISO/IEC 25010</td><td>Atributos de calidad abordados: adecuación funcional, seguridad, usabilidad, mantenibilidad (módulos y pruebas) y portabilidad (Docker y PWA).</td></tr>
+  <tr><td>ISO/IEC/IEEE 14764</td><td>Marco del Plan de Mantención: tipos correctivo, preventivo, adaptativo y perfectivo.</td></tr>
+  <tr><td>PEP 8 y convenciones de Django</td><td>Estilo de código, estructura por aplicaciones y migraciones versionadas.</td></tr>
+</table>
+
+<!-- ============================================================ 4. MANUAL DE USUARIO -->
+<h1 id="manual-usuario">4. Manual de Usuario</h1>
+<h2>4.1 Ingreso al sistema</h2>
+<ol>
+  <li>Abra el SGR en el navegador o en la app instalada.</li>
+  <li>Ingrese su <strong>RUT</strong>, con o sin puntos y con guion, y su contraseña.</li>
+  <li>En el primer ingreso, el sistema le pedirá reemplazar la contraseña temporal entregada por el coordinador.</li>
+  <li>Si olvidó su contraseña, use «¿Olvidó su contraseña?». Recibirá un enlace válido por 1 hora.</li>
+</ol>
+<p>Tras 5 intentos fallidos, el ingreso se bloquea por 15 minutos.</p>
+<figure><img src="capturas/01_login.png" style="max-height:80mm"><figcaption>Figura 1. Pantalla de ingreso.</figcaption></figure>
+
+<h2>4.2 Perfil Funcionario</h2>
+<h3>Mi panel de resultados</h3>
+<p>Al ingresar verá:</p>
+<ul>
+  <li>Su cumplimiento total y su semáforo.</li>
+  <li>Lo esperado a la fecha (marca vertical en la barra).</li>
+  <li>El avance de cada ítem frente a su meta.</li>
+  <li>Sus compromisos por estado.</li>
+  <li>Los compromisos vencidos.</li>
+  <li>Las actividades por validar.</li>
+</ul>
+<p>El semáforo muestra «En meta», «En riesgo» o «Bajo lo esperado».</p>
+<figure><img src="capturas/07_panel_funcionario.png"><figcaption>Figura 2. Panel del funcionario con semáforo y cumplimiento por ítem.</figcaption></figure>
+<h3>Registrar una actividad</h3>
+<ol>
+  <li>Pulse <strong>Registrar actividad</strong>.</li>
+  <li>Complete la fecha, el ítem, la actividad y la acción realizada.</li>
+  <li>Indique el <strong>nombre y el teléfono</strong> del vecino atendido. Sin ellos, la actividad no suma.</li>
+  <li>Opcionalmente, adjunte una foto o un PDF.</li>
+  <li>Si la gestión genera un compromiso futuro, marque <strong>«Ingresar al Tubo»</strong> e indique la fecha comprometida.</li>
+  <li>Guarde. El sistema asigna un código <code>ACT-…</code> y la actividad queda <em>Pendiente</em> de validación.</li>
+</ol>
+<p>Si el delegado la rechaza o pide antecedentes, verá su observación y podrá corregirla con «Editar». Al corregirla, vuelve a revisión.</p>
+<figure><img src="capturas/11_actividad_nueva.png" style="max-height:120mm"><figcaption>Figura 3. Registro de actividad con evidencia e ingreso opcional al Tubo.</figcaption></figure>
+<h3>Tubo de compromisos y evidencias</h3>
+<p>El Tubo muestra los compromisos de toda su delegación. Puede buscar <strong>por código, RUT o nombre</strong> mientras escribe, y filtrar por estado (incluido «Vencidos»), responsable y fechas.</p>
+<p>En el detalle de un compromiso del que usted es responsable puede hacer lo siguiente:</p>
+<ul>
+  <li>Actualizar el estado, con una observación del avance.</li>
+  <li>Adjuntar evidencias.</li>
+  <li>Revisar el historial.</li>
+</ul>
+<figure><img src="capturas/08_tubo.png"><figcaption>Figura 4. Tubo de compromisos con resumen por estado, vencidos y filtros.</figcaption></figure>
+<figure><img src="capturas/10_compromiso_detalle.png"><figcaption>Figura 5. Detalle de compromiso: datos, evidencias, cambio de estado e historial.</figcaption></figure>
+
+<h2>4.3 App móvil (PWA)</h2>
+<p><strong>Instalación:</strong> abra el SGR en el celular, en Chrome o Safari. Elija «Agregar a pantalla de inicio» o «Instalar app». Se abrirá a pantalla completa con el ícono del SGR.</p>
+<p>La barra inferior tiene cinco opciones:</p>
+<ul>
+  <li><strong>Inicio:</strong> cumplimiento y semáforo, compromisos abiertos y vencidos.</li>
+  <li><strong>Mi Tubo:</strong> lista con búsqueda, filtro por estado y cambio entre «Mis compromisos» y «Toda la delegación».</li>
+  <li><strong>Compromiso:</strong> nuevo compromiso desde terreno.</li>
+  <li><strong>Actividad:</strong> registro rápido de una actividad con foto.</li>
+  <li><strong>Web:</strong> vuelve a la versión completa.</li>
+</ul>
+<p>En el detalle de un compromiso puede cambiar su estado con un toque y tomar una <strong>fotografía</strong> con la cámara para adjuntarla como evidencia.</p>
+<div class="fila-figuras">
+  <figure><img class="movil" src="capturas/20_movil_inicio.png"><figcaption>Figura 6. Inicio de la app.</figcaption></figure>
+  <figure><img class="movil" src="capturas/21_movil_tubo.png"><figcaption>Figura 7. Mi Tubo.</figcaption></figure>
+  <figure><img class="movil" src="capturas/22_movil_compromiso.png"><figcaption>Figura 8. Estado y evidencia con cámara.</figcaption></figure>
+</div>
+
+<h2>4.4 Perfil Delegado</h2>
+<ul>
+  <li><strong>Validar</strong> abre la bandeja con las actividades pendientes y los compromisos realizados de su delegación. Puede aprobar, rechazar o pedir antecedentes; si no aprueba, debe escribir una observación. Lo aprobado queda bloqueado y suma al cumplimiento. Nunca podrá validar sus propios registros.</li>
+  <li><strong>Delegación › Ausencias</strong> registra licencias, vacaciones y permisos. El semáforo del funcionario se ajusta automáticamente.</li>
+  <li><strong>Delegación › Felicitaciones y reclamos</strong> registra los ajustes con su medio formal (correo, libro o carta) y el archivo de respaldo.</li>
+  <li>El <strong>Dashboard</strong> muestra a los funcionarios de su delegación. Haga clic en un nombre para ver su panel individual.</li>
+</ul>
+<figure><img src="capturas/13_validaciones.png"><figcaption>Figura 9. Bandeja de validación del delegado.</figcaption></figure>
+
+<h2>4.5 Perfil Coordinador</h2>
+<ul>
+  <li><strong>Metas › Períodos de medición:</strong> crea el período (por ejemplo, «T1 2027») y define el tope, el umbral del semáforo, el mínimo exigido y los valores de felicitación y reclamo.</li>
+  <li><strong>Metas › Catálogo de ítems:</strong> define los ítems de la matriz y los cargos a los que aplican.</li>
+  <li><strong>Metas › Asignar metas:</strong> la tabla muestra qué funcionarios tienen sus metas completas. En «Asignar metas», marque los ítems e ingrese la meta y la ponderación. La suma debe ser exactamente 100 % y se muestra en vivo. Puede aplicar lo mismo a los funcionarios del mismo cargo.</li>
+  <li><strong>Administración:</strong> en «Usuarios», al crear una cuenta el sistema muestra una sola vez la contraseña temporal. Desde aquí también se gestionan los mantenedores y se consulta la auditoría.</li>
+  <li><strong>Dashboard:</strong> compara a todos los funcionarios y delegaciones, con filtros por período, delegación y funcionario. Las listas se pueden exportar a CSV.</li>
+</ul>
+<figure><img src="capturas/02_dashboard_coordinador.png" style="max-height:150mm"><figcaption>Figura 10. Dashboard del coordinador: semáforo, ranking con «esperado hoy» y «mínimo», Tubo por estado y tendencia.</figcaption></figure>
+<figure><img src="capturas/04_asignar_metas.png"><figcaption>Figura 11. Asignación de metas con suma de ponderaciones en vivo.</figcaption></figure>
+
+<!-- ============================================================ 5. MANUAL DE INSTALACIÓN -->
+<h1 id="manual-instalacion">5. Manual de Instalación</h1>
+<h2>5.1 Requisitos</h2>
+<table>
+  <thead><tr><th>Entorno</th><th>Requisitos</th></tr></thead>
+  <tr><td>Desarrollo o demostración</td><td>Windows 10/11, macOS o Linux. Python 3.12 o superior, 2 GB de RAM y un navegador actual.</td></tr>
+  <tr><td>Producción</td><td>Servidor Ubuntu 24.04 (por ejemplo, AWS EC2 t3.small) con Python 3.12+ y Nginx. Base de datos PostgreSQL 16 (Amazon RDS db.t3.micro o superior). Dominio con certificado TLS.</td></tr>
+  <tr><td>Contenedores (opcional)</td><td>Docker 24+ y Docker Compose v2.</td></tr>
+</table>
+<h2>5.2 Instalación local paso a paso</h2>
+<pre># 1. Entorno virtual y dependencias
+python -m venv .venv
+.venv\Scripts\activate            # Linux/macOS: source .venv/bin/activate
+pip install -r requirements.txt
+
+# 2. Configuración (editar DJANGO_SECRET_KEY y DEMO_PASSWORD)
+copy .env.example .env            # Linux/macOS: cp .env.example .env
+
+# 3. Base de datos y datos de demostración ficticios
+python manage.py migrate
+python manage.py cargar_demo
+
+# 4. Ejecutar
+python manage.py runserver        # http://127.0.0.1:8000  ·  app móvil: /m/</pre>
+<h2>5.3 Variables de entorno</h2>
+<table>
+  <thead><tr><th style="width:34%">Variable</th><th>Descripción</th></tr></thead>
+  <tr><td><code>DJANGO_SECRET_KEY</code></td><td>Clave secreta larga y aleatoria. Es obligatoria cuando DEBUG=0.</td></tr>
+  <tr><td><code>DJANGO_DEBUG</code></td><td>1 en desarrollo y 0 en producción.</td></tr>
+  <tr><td><code>DJANGO_ALLOWED_HOSTS</code>, <code>DJANGO_CSRF_TRUSTED_ORIGINS</code></td><td>Dominios permitidos, por ejemplo <code>sgr.municipio.cl</code>.</td></tr>
+  <tr><td><code>DJANGO_HTTPS</code></td><td>Con valor 1 activa la redirección a HTTPS, las cookies seguras y HSTS.</td></tr>
+  <tr><td><code>DATABASE_URL</code>, <code>DB_SSLMODE</code></td><td>Conexión a PostgreSQL, por ejemplo <code>postgres://sgr:clave@host:5432/sgr</code>, con <code>require</code> en RDS.</td></tr>
+  <tr><td><code>SGR_MEDIA_ROOT</code>, <code>SGR_EVIDENCIA_MAX_MB</code></td><td>Carpeta privada de las evidencias y tamaño máximo (5 MB).</td></tr>
+  <tr><td><code>EMAIL_*</code></td><td>Servidor SMTP para la recuperación de contraseñas.</td></tr>
+</table>
+<h2>5.4 Despliegue en producción (AWS)</h2>
+<ol>
+  <li><strong>Base de datos:</strong> cree una instancia Amazon RDS PostgreSQL 16 en una subred privada, con un grupo de seguridad que solo acepte el puerto 5432 desde la EC2 y con respaldos automáticos de 7 días.</li>
+  <li><strong>Servidor:</strong> cree una EC2 Ubuntu 24.04 con los puertos 22 (solo IP de administración), 80 y 443. Instale <code>python3-venv nginx certbot python3-certbot-nginx</code>.</li>
+  <li>Cree el usuario <code>sgr</code>, copie el código en <code>/opt/sgr</code>, cree el entorno virtual e instale <code>requirements.txt</code>.</li>
+  <li>Cree <code>/opt/sgr/.env</code> con DEBUG=0, HTTPS=1, <code>DATABASE_URL</code> de RDS, <code>SGR_MEDIA_ROOT=/var/sgr/evidencias</code> y SMTP.</li>
+  <li>Ejecute <code>python manage.py migrate</code>, <code>collectstatic --noinput</code> y <code>createsuperuser</code>.</li>
+  <li>Instale el servicio <code>deploy/sgr.service</code> (Gunicorn) y habilítelo con <code>systemctl enable --now sgr</code>.</li>
+  <li>Copie <code>deploy/nginx-sgr.conf</code>, ajuste el dominio y obtenga el certificado con <code>certbot --nginx</code>.</li>
+  <li>Programe <code>deploy/respaldo.sh</code> en cron (02:00) con copia a S3. Verifique con <code>python manage.py check --deploy</code>.</li>
+</ol>
+<h2>5.5 Alternativa con Docker</h2>
+<pre>docker compose up --build                       # PostgreSQL 16 + SGR (Gunicorn) en http://localhost:8000
+docker compose exec web python manage.py cargar_demo</pre>
+<h2>5.6 Solución de problemas</h2>
+<table>
+  <thead><tr><th>Síntoma</th><th>Causa y solución</th></tr></thead>
+  <tr><td>«DJANGO_SECRET_KEY es obligatoria»</td><td>Falta la variable con DEBUG=0. Defínala en <code>.env</code>.</td></tr>
+  <tr><td>Error 400 «Bad Request»</td><td>El dominio no está en <code>DJANGO_ALLOWED_HOSTS</code>.</td></tr>
+  <tr><td>Error CSRF al ingresar detrás de HTTPS</td><td>Agregue <code>https://dominio</code> a <code>DJANGO_CSRF_TRUSTED_ORIGINS</code>.</td></tr>
+  <tr><td>No se suben fotos de más de 1 MB</td><td>Ajuste <code>client_max_body_size 6m</code> en Nginx.</td></tr>
+  <tr><td>No llegan los correos de recuperación</td><td>Configure <code>EMAIL_BACKEND</code> SMTP y sus credenciales.</td></tr>
+  <tr><td>La app no ofrece «Instalar»</td><td>La PWA requiere HTTPS, salvo en localhost.</td></tr>
+</table>
+
+<!-- ============================================================ 6. INFORME DE PRUEBAS -->
+<h1 id="pruebas">6. Informe de Pruebas</h1>
+<p>La estrategia combina cuatro tipos de prueba:</p>
+<ol>
+  <li><strong>Pruebas automatizadas</strong> de unidad e integración, con el framework de pruebas de Django sobre una base de datos aislada.</li>
+  <li><strong>Verificación manual en el navegador</strong> de los flujos de cada perfil, en escritorio y en móvil.</li>
+  <li><strong>Prueba de carga y estrés</strong> con usuarios virtuales concurrentes.</li>
+  <li><strong>Verificación de infraestructura</strong> y de la configuración de producción.</li>
+</ol>
+<p>Ambiente de ejecución: Windows 11, Python 3.13.14 y Django 5.2.20. La base de demostración tiene 6 delegaciones, 26 usuarios, 2.159 actividades, 139 compromisos y 78 evidencias.</p>
+<table>
+  <thead><tr><th>Suite</th><th class="num">Casos</th><th>Cobertura</th><th>Resultado</th></tr></thead>
+  <tr><td><code>core/tests/test_seguridad.py</code></td><td class="num">15</td><td>RUT, contraseñas, ingreso, bloqueo, cambio obligatorio, recuperación, CSRF, cabeceras, roles y auditoría</td><td class="ok">15/15 OK</td></tr>
+  <tr><td><code>metas/tests/test_calculos.py</code></td><td class="num">11</td><td>Días hábiles, cumplimiento ponderado, tope de 120 %, exclusiones, ajustes, ausencias, semáforo y períodos</td><td class="ok">11/11 OK</td></tr>
+  <tr><td><code>metas/tests/test_vistas.py</code></td><td class="num">9</td><td>Configuración y asignación de metas (100 %), pares, período cerrado, felicitaciones y ausencias</td><td class="ok">9/9 OK</td></tr>
+  <tr><td><code>gestion/tests/test_reglas.py</code></td><td class="num">7</td><td>Cierre semanal, fecha futura, máximo diario, período cerrado y fecha del Tubo</td><td class="ok">7/7 OK</td></tr>
+  <tr><td><code>gestion/tests/test_flujos.py</code></td><td class="num">27</td><td>Actividades, validación, Tubo, búsqueda, concurrencia, inmutabilidad y evidencias</td><td class="ok">27/27 OK</td></tr>
+  <tr><td><code>panel/tests/test_panel.py</code></td><td class="num">7</td><td>Dashboards por perfil, app móvil, manifiesto y service worker</td><td class="ok">7/7 OK</td></tr>
+  <tr><th>Total</th><th class="num">76</th><th>Comando: <code>python manage.py test</code> (2,4 s)</th><th class="ok">76/76 OK</th></tr>
+</table>
+
+<h2 id="p-func">6.1 Pruebas funcionales</h2>
+<table>
+  <thead><tr><th style="width:8%">ID</th><th>Caso de prueba</th><th style="width:30%">Resultado esperado</th><th style="width:9%">Estado</th></tr></thead>
+  <tr><td>PF-01</td><td>El coordinador asigna metas con ponderaciones que suman 90 %.</td><td>Se rechaza con el mensaje «debe ser exactamente 100 %» y no se guarda nada.</td><td class="ok">OK</td></tr>
+  <tr><td>PF-02</td><td>El coordinador asigna 70/30 y marca «aplicar a pares».</td><td>Metas guardadas para el funcionario y sus pares del mismo cargo y delegación.</td><td class="ok">OK</td></tr>
+  <tr><td>PF-03</td><td>Modificar metas de un período cerrado.</td><td>Respuesta 403.</td><td class="ok">OK</td></tr>
+  <tr><td>PF-04</td><td>15 actividades aprobadas con una meta de 10.</td><td>Cumplimiento del ítem = 120 % (tope), marcado «tope».</td><td class="ok">OK</td></tr>
+  <tr><td>PF-05</td><td>Actividades pendientes, rechazadas, de coordinación, sin teléfono, sin nombre o con el delegado como usuario.</td><td>Ninguna suma al avance (total 0 %).</td><td class="ok">OK</td></tr>
+  <tr><td>PF-06</td><td>5/10 en un ítem con 60 % y 5/5 en otro con 40 %.</td><td>Total = 70 %.</td><td class="ok">OK</td></tr>
+  <tr><td>PF-07</td><td>Felicitación y luego tres reclamos.</td><td>+10 puntos; el total se acota en 0, nunca es negativo.</td><td class="ok">OK</td></tr>
+  <tr><td>PF-08</td><td>Licencia de 10 días hábiles.</td><td>Baja lo esperado a la fecha del funcionario.</td><td class="ok">OK</td></tr>
+  <tr><td>PF-09</td><td>Octava actividad del mismo día.</td><td>Rechazo: «el máximo diario es de 7».</td><td class="ok">OK</td></tr>
+  <tr><td>PF-10</td><td>Actividad de una semana cerrada (en el navegador: fecha 20-11-2026 registrada el 04-12-2026).</td><td>«La semana del 16-11-2026 está cerrada».</td><td class="ok">OK</td></tr>
+  <tr><td>PF-11</td><td>Actividad con «Ingresar al Tubo».</td><td>Se crean <code>ACT-2026-…</code> y <code>TUB-2026-…</code> vinculados.</td><td class="ok">OK</td></tr>
+  <tr><td>PF-12</td><td>El delegado aprueba una actividad de su delegación.</td><td>Estado «Aprobada», validador registrado y la actividad sale de la bandeja.</td><td class="ok">OK</td></tr>
+  <tr><td>PF-13</td><td>Rechazar sin observación.</td><td>No se guarda; la observación es obligatoria.</td><td class="ok">OK</td></tr>
+  <tr><td>PF-14</td><td>Búsqueda en el Tubo por código, por RUT con puntos y por apellido.</td><td>Respuesta parcial en vivo con el compromiso correcto y sin los demás.</td><td class="ok">OK</td></tr>
+  <tr><td>PF-15</td><td>Filtro «Vencidos».</td><td>Solo compromisos no realizados con fecha pasada.</td><td class="ok">OK</td></tr>
+  <tr><td>PF-16</td><td>Desde la app móvil: nuevo compromiso, paso a «Realizado» y foto adjunta.</td><td>Compromiso creado, historial actualizado y evidencia visible.</td><td class="ok">OK</td></tr>
+  <tr><td>PF-17</td><td>Corregir una actividad rechazada.</td><td>Vuelve a «Pendiente» con los nuevos datos.</td><td class="ok">OK</td></tr>
+  <tr><td>PF-18</td><td>Exportar el Tubo y las actividades a CSV.</td><td>Archivo UTF-8 con encabezados y registro de auditoría.</td><td class="ok">OK</td></tr>
+</table>
+
+<h2 id="p-seg">6.2 Pruebas de seguridad (OWASP Top 10, 2021)</h2>
+<table>
+  <thead><tr><th style="width:24%">Riesgo</th><th>Control implementado</th><th style="width:30%">Prueba y evidencia</th><th style="width:8%">Estado</th></tr></thead>
+  <tr><td>A01 Pérdida de control de acceso</td><td>Permisos por rol y delegación en el servidor. Nadie valida lo propio. Los registros aprobados son inmutables. Evidencias solo para su ámbito.</td><td>Funcionario en vistas de administración: 403. Otra delegación: 403. Validar lo propio: 403. Evidencia ajena: 403.</td><td class="ok">OK</td></tr>
+  <tr><td>A02 Fallas criptográficas</td><td>PBKDF2, HTTPS con HSTS y cookies <em>Secure</em> en producción. Contraseña temporal no almacenada.</td><td>Hash verificado. <code>check --deploy</code> sin advertencias críticas.</td><td class="ok">OK</td></tr>
+  <tr><td>A03 Inyección</td><td>ORM parametrizado y escape automático de plantillas. CSP sin scripts en línea.</td><td>Búsqueda con caracteres especiales sin error. CSP verificada en las cabeceras.</td><td class="ok">OK</td></tr>
+  <tr><td>A04 Diseño inseguro</td><td>Reglas de negocio en el servidor, concurrencia optimista y separación de funciones.</td><td>Versión desactualizada: no sobrescribe.</td><td class="ok">OK</td></tr>
+  <tr><td>A05 Configuración incorrecta</td><td>DEBUG por variable, X-Frame-Options DENY, nosniff, Referrer-Policy, CSP y Permissions-Policy.</td><td>Prueba de cabeceras de seguridad.</td><td class="ok">OK</td></tr>
+  <tr><td>A06 Componentes vulnerables</td><td>Django 5.2 LTS y versiones fijadas en <code>requirements.txt</code>. Auditoría con <code>pip-audit</code> en cada cambio y cada semana (Plan de Mantención).</td><td><code>pip-audit</code> detectó 76 avisos en Pillow 11.3.0. Se actualizó a 13.0.0, se repitieron las 76 pruebas y el resultado final es «No known vulnerabilities found».</td><td class="ok">OK</td></tr>
+  <tr><td>A07 Fallas de autenticación</td><td>Bloqueo tras 5 intentos, política de contraseñas, cambio obligatorio y recuperación sin enumeración de usuarios.</td><td>Sexto intento bloqueado aun con la clave correcta. Respuesta idéntica para correos existentes e inexistentes.</td><td class="ok">OK</td></tr>
+  <tr><td>A08 Integridad de software y datos</td><td>CSRF en todos los formularios, recursos CDN con SRI y validación del contenido de los archivos.</td><td>POST sin token: 403. Un archivo PHP con extensión .png se rechaza.</td><td class="ok">OK</td></tr>
+  <tr><td>A09 Registro y monitoreo</td><td>Auditoría inmutable de ingresos, fallos, validaciones, cambios, exportaciones y evidencias.</td><td>Modificar o borrar un registro de auditoría lanza un error.</td><td class="ok">OK</td></tr>
+  <tr><td>A10 SSRF / redirecciones</td><td>El sistema no consulta URLs externas. El parámetro <code>volver</code> solo acepta rutas internas.</td><td>Redirección a un dominio externo bloqueada.</td><td class="ok">OK</td></tr>
+</table>
+
+<h2 id="p-carga">6.3 Pruebas de carga y estrés</h2>
+<p>Se usó el script <code>pruebas/carga.py</code>. Cada usuario virtual inicia sesión con un funcionario o delegado distinto y recorre cuatro veces seis pantallas: dashboard, Tubo, búsqueda dinámica, actividades, inicio móvil y Tubo móvil. El servidor corrió con DEBUG=0 en un equipo personal, con SQLite y el servidor de desarrollo de Django.</p>
+<div style="break-inside:avoid">
+<table>
+  <thead><tr><th class="num">Usuarios concurrentes</th><th class="num">Solicitudes</th><th class="num">Rendimiento</th><th>p50 (mediana)</th><th>p95</th><th class="num">Máx.</th><th class="num">Errores HTTP</th></tr></thead>
+  <tr><td class="num">10</td><td class="num">240</td><td class="num">35,7 req/s</td><td class="sin-corte"><span class="barra" style="width:5.8mm"></span> 233 ms</td><td class="sin-corte"><span class="barra p95" style="width:15.7mm"></span> 629 ms</td><td class="num">1.026 ms</td><td class="num ok">0</td></tr>
+  <tr><td class="num">25</td><td class="num">600</td><td class="num">69,3 req/s</td><td class="sin-corte"><span class="barra" style="width:6.7mm"></span> 266 ms</td><td class="sin-corte"><span class="barra p95" style="width:20.6mm"></span> 824 ms</td><td class="num">1.461 ms</td><td class="num ok">0</td></tr>
+  <tr><td class="num">50</td><td class="num">1.200</td><td class="num">69,4 req/s</td><td class="sin-corte"><span class="barra" style="width:12.9mm"></span> 515 ms</td><td class="sin-corte"><span class="barra p95" style="width:40.7mm"></span> 1.628 ms</td><td class="num">2.472 ms</td><td class="num ok">0</td></tr>
+</table>
+</div>
+<figure><img src="graficos/carga_p95_pantallas.svg" style="width:100%;border:0"><figcaption>Figura 12. Tiempo de respuesta p95 por pantalla con 10, 25 y 50 usuarios concurrentes (fuente: <code>pruebas/resultados_carga.json</code>).</figcaption></figure>
+<p><strong>Análisis:</strong> con 10 y 25 usuarios simultáneos, la mediana se mantiene bajo 300 ms y el p95 bajo 1 segundo. Con 50 usuarios, el doble de la dotación real de funcionarios, el rendimiento se estabiliza en unas 69 solicitudes por segundo, sin errores HTTP. La latencia crece de forma gradual (p95 de 1,6 s): el sistema se degrada sin caerse. Las pantallas más costosas son el dashboard y el Tubo, porque calculan indicadores en línea; la búsqueda dinámica y el Tubo móvil son las más rápidas (p95 bajo 600 ms). En la prueba de 50 usuarios, 1 de 50 inicios de sesión no se completó; se atribuye a la escritura concurrente de sesiones en SQLite. En producción se usan PostgreSQL y 3 workers de Gunicorn, que no tienen esa restricción de escritura; la prueba debe repetirse en ese ambiente para confirmarlo. Como mejora se propone guardar en caché los indicadores del dashboard (ver Plan de Mantención).</p>
+
+<h2 id="p-infra">6.4 Pruebas de infraestructura</h2>
+<table>
+  <thead><tr><th style="width:34%">Verificación</th><th>Resultado</th><th style="width:9%">Estado</th></tr></thead>
+  <tr><td><code>manage.py check --deploy</code> (DEBUG=0, HTTPS=1)</td><td>Sin errores. Única advertencia: W021 (HSTS preload). Es una decisión del dueño del dominio y se puede activar con <code>DJANGO_HSTS_PRELOAD=1</code>.</td><td class="ok">OK</td></tr>
+  <tr><td>Migraciones desde cero y carga de demostración</td><td><code>migrate</code> y <code>cargar_demo</code> ejecutados sin errores sobre una base vacía.</td><td class="ok">OK</td></tr>
+  <tr><td>Auditoría de dependencias (<code>pip-audit</code>)</td><td>0 vulnerabilidades conocidas tras actualizar Pillow (hallazgo H-06).</td><td class="ok">OK</td></tr>
+  <tr><td>Configuración reproducible</td><td><code>requirements.txt</code> con versiones fijas, <code>.env.example</code>, Dockerfile, docker-compose (PostgreSQL 16) e integración continua definida en <code>.github/workflows/ci.yml</code>, que ejecutará las pruebas sobre PostgreSQL 16 cuando el repositorio se publique en GitHub.</td><td class="ok">OK</td></tr>
+  <tr><td>PWA instalable</td><td>Manifiesto válido (<code>display: standalone</code>, íconos de 192 y 512 px), service worker registrado y página sin conexión.</td><td class="ok">OK</td></tr>
+  <tr><td>Diseño responsivo</td><td>Verificado en 375×812 (móvil), 800 px y 1366 px.</td><td class="ok">OK</td></tr>
+  <tr><td>Consola del navegador con CSP activa</td><td>Sin errores ni bloqueos en el dashboard con gráficos.</td><td class="ok">OK</td></tr>
+  <tr><td>Respaldo y restauración</td><td><code>deploy/respaldo.sh</code> genera <code>pg_dump</code> y el archivo de evidencias, con retención de 30 días. Está definido; se debe ejecutar en el servidor de producción.</td><td class="obs">Definido</td></tr>
+</table>
+
+<h2 id="p-hallazgos">6.5 Hallazgos y correcciones</h2>
+<table>
+  <thead><tr><th style="width:8%">ID</th><th>Hallazgo durante las pruebas</th><th>Corrección aplicada</th></tr></thead>
+  <tr><td>H-01</td><td>El «esperado hoy» del dashboard usaba los datos del primer funcionario, que podía tener ausencias.</td><td>Se creó <code>esperado_general()</code>: la referencia común no considera ausencias; las ausencias se aplican a cada funcionario.</td></tr>
+  <tr><td>H-02</td><td>El menú superior se desbordaba en pantallas de unos 1000 px.</td><td>El menú pasa a modo colapsable bajo 1200 px.</td></tr>
+  <tr><td>H-03</td><td>Etiquetas sin tilde: «Periodo», «Descripcion», «Item».</td><td>Nombres descriptivos con ortografía correcta en los modelos y formularios.</td></tr>
+  <tr><td>H-04</td><td>El estado «En proceso» usaba el rojo institucional y podía confundirse con un error.</td><td>Se cambió a un color informativo; el rojo queda reservado para vencido y rechazado.</td></tr>
+  <tr><td>H-05</td><td>Los manejadores JavaScript en línea impedían una CSP estricta.</td><td>Se trasladaron a <code>sgr.js</code> y se agregó una CSP sin <code>unsafe-inline</code> para scripts.</td></tr>
+  <tr><td>H-06</td><td><code>pip-audit</code> informó 76 vulnerabilidades conocidas en Pillow 11.3.0, la librería que valida las imágenes de evidencia.</td><td>Actualización a Pillow 13.0.0 y nueva ejecución de las 76 pruebas: todas aprobadas y 0 vulnerabilidades conocidas (<code>pruebas/auditoria_dependencias.txt</code>).</td></tr>
+  <tr><td>H-07</td><td>Chart.js y Bootstrap Icons se cargaban desde la CDN sin verificación de integridad (SRI).</td><td>Se agregó el atributo <code>integrity</code> (SHA-384) a todos los recursos externos y se verificó que los gráficos e íconos cargan sin errores.</td></tr>
+</table>
+
+<!-- ============================================================ 7. RESULTADOS -->
+<h1 id="resultados">7. Resultados y conclusiones</h1>
+<h2>7.1 Resultados obtenidos</h2>
+<table>
+  <thead><tr><th style="width:40%">Objetivo</th><th>Resultado</th></tr></thead>
+  <tr><td>Metas por período y asignación ponderada</td><td>Implementado, con validación del 100 %, aplicación a pares y bloqueo de períodos cerrados.</td></tr>
+  <tr><td>Registro con reglas del cliente</td><td>Las 12 reglas de octubre de 2026 están implementadas y cubiertas por pruebas.</td></tr>
+  <tr><td>Tubo de compromisos y evidencias</td><td>Tubo por delegación con búsqueda en vivo, estados, historial, alertas y evidencias validadas.</td></tr>
+  <tr><td>Dashboards con semáforo</td><td>Paneles por perfil con cumplimiento, esperado a la fecha, ranking, Tubo por estado y tendencia.</td></tr>
+  <tr><td>App móvil</td><td>PWA instalable con registro y seguimiento de compromisos y fotografías desde la cámara.</td></tr>
+  <tr><td>Seguridad y trazabilidad</td><td>Los 10 riesgos del OWASP Top 10 tienen controles verificados. La auditoría es inmutable. 76/76 pruebas aprobadas.</td></tr>
+  <tr><td>Rendimiento</td><td>50 usuarios concurrentes sin errores HTTP; mediana de 0,5 s en un equipo personal.</td></tr>
+</table>
+<figure><img src="graficos/pruebas_por_area.svg" style="width:100%;border:0"><figcaption>Figura 13. Pruebas automatizadas aprobadas por área funcional (fuente: <code>pruebas/resultado_pruebas.txt</code>).</figcaption></figure>
+<p>El sistema queda en un tamaño mantenible: unas 4.200 líneas de Python (incluidas las pruebas), 43 plantillas y 4 aplicaciones Django.</p>
+<h2>7.2 Conclusiones</h2>
+<p>El SGR cumple el objetivo de reemplazar las matrices manuales por un sistema único, seguro y medible. Las reglas que antes dependían de la interpretación de cada persona ahora las aplica el sistema de forma pareja, y cada punto que suma al cumplimiento tiene autor, validador, fecha y, cuando corresponde, evidencia. Con el semáforo ajustado por ausencias, el delegado y el coordinador pueden actuar durante el período y no al final. La decisión de construir la app móvil como PWA permitió entregar la funcionalidad en terreno con un solo código y las mismas reglas de seguridad, lo que reduce el costo de mantención.</p>
+<h2>7.3 Limitaciones y trabajo futuro</h2>
+<ul>
+  <li>El cálculo de días hábiles considera de lunes a viernes. Incorporar el calendario de feriados nacionales es una mejora prioritaria (mantención perfectiva).</li>
+  <li>La app requiere conexión para guardar. Un registro sin conexión con sincronización posterior es una evolución posible.</li>
+  <li>La prueba de carga se ejecutó en un equipo personal con SQLite. Se recomienda repetirla en el ambiente de producción con PostgreSQL.</li>
+  <li>Las notificaciones (correo o push) de compromisos por vencer y la caché de indicadores mejorarían la experiencia y el rendimiento.</li>
+</ul>
+
+<!-- ============================================================ 8. BIBLIOGRAFÍA -->
+<h1 id="biblio">8. Bibliografía</h1>
+<ul>
+  <li>Django Software Foundation. (2025). <em>Django 5.2 documentation</em>. https://docs.djangoproject.com/en/5.2/</li>
+  <li>Django Software Foundation. (2025). <em>Deployment checklist</em>. https://docs.djangoproject.com/en/5.2/howto/deployment/checklist/</li>
+  <li>OWASP Foundation. (2021). <em>OWASP Top 10:2021</em>. https://owasp.org/Top10/</li>
+  <li>OWASP Foundation. (2021). <em>Application Security Verification Standard 4.0.3</em>. https://owasp.org/www-project-application-security-verification-standard/</li>
+  <li>OWASP Foundation. (s.f.). <em>File Upload Cheat Sheet</em> y <em>Content Security Policy Cheat Sheet</em>. https://cheatsheetseries.owasp.org/</li>
+  <li>Biblioteca del Congreso Nacional de Chile. Ley 19.628, sobre protección de la vida privada; Ley 21.719, que regula la protección y el tratamiento de los datos personales (2024); Ley 21.180, de Transformación Digital del Estado (2019); Ley 19.418, sobre juntas de vecinos y demás organizaciones comunitarias. https://www.bcn.cl/leychile</li>
+  <li>ISO/IEC 25010:2023. <em>Systems and software engineering — Product quality model</em>.</li>
+  <li>ISO/IEC/IEEE 14764:2022. <em>Software engineering — Software life cycle processes — Maintenance</em>.</li>
+  <li>W3C. (2018). <em>Web Content Accessibility Guidelines (WCAG) 2.1</em>. https://www.w3.org/TR/WCAG21/</li>
+  <li>MDN Web Docs. (2025). <em>Progressive web apps</em>. https://developer.mozilla.org/es/docs/Web/Progressive_web_apps</li>
+  <li>PostgreSQL Global Development Group. (2025). <em>PostgreSQL 16 Documentation</em>. https://www.postgresql.org/docs/16/</li>
+  <li>Bootstrap Team. (2024). <em>Bootstrap 5.3 documentation</em>; Chart.js. (2024). <em>Chart.js 4 documentation</em>.</li>
+  <li>Amazon Web Services. (2025). <em>Amazon RDS for PostgreSQL User Guide</em> y <em>Amazon EC2 User Guide</em>.</li>
+</ul>
+</body>
+</html>

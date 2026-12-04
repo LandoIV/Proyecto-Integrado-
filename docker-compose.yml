@@ -1,0 +1,26 @@
+# Entorno completo local o de pruebas: PostgreSQL 16 + SGR.   docker compose up --build
+services:
+  db:
+    image: postgres:16
+    environment:
+      POSTGRES_DB: sgr
+      POSTGRES_USER: sgr
+      POSTGRES_PASSWORD: ${POSTGRES_PASSWORD:-cambie-esta-clave}
+    volumes: [datos_pg:/var/lib/postgresql/data]
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U sgr"]
+      interval: 5s
+      retries: 10
+  web:
+    build: .
+    env_file: .env
+    environment:
+      DATABASE_URL: postgres://sgr:${POSTGRES_PASSWORD:-cambie-esta-clave}@db:5432/sgr
+      DJANGO_DEBUG: "0"
+    ports: ["8000:8000"]
+    volumes: [evidencias:/var/sgr/evidencias]
+    depends_on:
+      db: {condition: service_healthy}
+volumes:
+  datos_pg:
+  evidencias:

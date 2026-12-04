@@ -1,0 +1,17 @@
+{% extends "base.html" %}
+{% block titulo %}Ausencias{% endblock %}
+{% block contenido %}
+<h1 class="titulo-pagina">Ausencias justificadas</h1>
+<div class="subtitulo mb-3">Licencias, vacaciones y permisos se descuentan de los días computables: el semáforo exige menos avance esperado.</div>
+<div class="row g-3">
+  <div class="col-lg-4"><div class="card"><div class="card-header">Registrar ausencia</div><div class="card-body">
+    <form method="post" novalidate>{% csrf_token %}{% include "includes/form.html" %}<button class="btn btn-primary w-100">Registrar</button></form>
+  </div></div></div>
+  <div class="col-lg-8"><div class="card"><div class="table-responsive"><table class="table mb-0">
+    <thead><tr><th>Funcionario</th><th>Tipo</th><th>Desde</th><th>Hasta</th><th>Observación</th></tr></thead>
+    <tbody>{% for a in lista %}
+    <tr><td>{{ a.funcionario.get_full_name }}</td><td>{{ a.get_tipo_display }}</td><td>{{ a.desde|date:"d-m-Y" }}</td><td>{{ a.hasta|date:"d-m-Y" }}</td><td class="small">{{ a.observacion|default:"—" }}</td></tr>
+    {% empty %}<tr><td colspan="5" class="text-center text-muted py-4">Sin ausencias registradas.</td></tr>{% endfor %}</tbody>
+  </table></div></div></div>
+</div>
+{% endblock %}

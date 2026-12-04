@@ -1,0 +1,28 @@
+{% extends "base.html" %}
+{% block titulo %}Asignar metas{% endblock %}
+{% block contenido %}
+<a class="small" href="{% url 'metas:configurar' %}?periodo={{ periodo.pk }}"><i class="bi bi-arrow-left"></i> Metas del período</a>
+<h1 class="titulo-pagina mt-1">Asignar metas · {{ funcionario.get_full_name }}</h1>
+<div class="subtitulo mb-3">{{ periodo.nombre }} · {{ funcionario.cargo|default:"Sin cargo" }} · {{ funcionario.delegacion }}</div>
+{% if periodo.cerrado %}<div class="alert alert-warning"><i class="bi bi-lock"></i> El período está cerrado: las metas son de solo lectura.</div>{% endif %}
+<form method="post">{% csrf_token %}
+<div class="card mb-3"><div class="table-responsive"><table class="table mb-0" id="tabla-asignacion">
+  <thead><tr><th style="width:60px">Incluir</th><th>Ítem de la matriz</th><th style="width:170px">Meta (cantidad)</th><th style="width:170px">Ponderación (%)</th></tr></thead>
+  <tbody>{% for f in filas %}
+  <tr>
+    <td><input class="form-check-input" type="checkbox" name="incluir_{{ f.item.pk }}" id="inc-{{ f.item.pk }}" {% if f.incluir %}checked{% endif %} aria-label="Incluir {{ f.item }}"></td>
+    <td><label for="inc-{{ f.item.pk }}" class="fw-semibold">{{ f.item.nombre }}</label>{% if f.item.descripcion %}<div class="small text-muted">{{ f.item.descripcion|truncatechars:110 }}</div>{% endif %}</td>
+    <td><input class="form-control" type="number" min="1" step="1" name="cantidad_{{ f.item.pk }}" value="{{ f.cantidad }}" aria-label="Meta de {{ f.item }}"></td>
+    <td><input class="form-control" type="number" min="0" max="100" step="0.01" name="pond_{{ f.item.pk }}" value="{{ f.pond }}" aria-label="Ponderación de {{ f.item }}"></td>
+  </tr>
+  {% empty %}<tr><td colspan="4" class="text-muted text-center py-4">No hay ítems activos asociados al cargo del funcionario. Configúrelos en el catálogo de ítems.</td></tr>{% endfor %}</tbody>
+  <tfoot><tr><td></td><td class="text-end fw-semibold">Suma de ponderaciones (debe ser 100 %)</td><td></td><td><span id="suma-ponderacion" class="fw-bold">0 %</span></td></tr></tfoot>
+</table></div></div>
+{% if pares %}
+<div class="form-check mb-3"><input class="form-check-input" type="checkbox" name="aplicar_pares" id="aplicar_pares">
+  <label class="form-check-label" for="aplicar_pares">Aplicar las mismas metas a los otros {{ pares|length }} funcionario(s) con el mismo cargo en {{ funcionario.delegacion }}: {% for p in pares %}{{ p.get_full_name }}{% if not forloop.last %}, {% endif %}{% endfor %}</label></div>
+{% endif %}
+{% if not periodo.cerrado %}<button class="btn btn-primary btn-grande"><i class="bi bi-check2"></i> Guardar metas</button>{% endif %}
+<a class="btn btn-outline-secondary btn-grande" href="{% url 'metas:configurar' %}?periodo={{ periodo.pk }}">Cancelar</a>
+</form>
+{% endblock %}

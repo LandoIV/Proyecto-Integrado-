@@ -1,0 +1,24 @@
+{% extends "base.html" %}
+{% block titulo %}{{ m.titulo }}{% endblock %}
+{% block contenido %}
+<div class="d-flex flex-wrap justify-content-between align-items-center gap-2 mb-3">
+  <h1 class="titulo-pagina">{{ m.titulo }}</h1>
+  <a class="btn btn-primary" href="{% url 'core:mantenedor_nuevo' m.slug %}"><i class="bi bi-plus-lg"></i> Nuevo</a>
+</div>
+{% if m.busqueda %}
+<form class="row g-2 mb-3" method="get"><div class="col-sm-6"><input class="form-control" name="q" value="{{ q }}" placeholder="Buscar" aria-label="Buscar"></div>
+  <div class="col-sm-2"><button class="btn btn-outline-primary w-100">Buscar</button></div></form>
+{% endif %}
+<div class="card"><div class="table-responsive"><table class="table table-hover mb-0">
+  <thead><tr>{% for e in encabezados %}<th>{{ e }}</th>{% endfor %}<th></th></tr></thead>
+  <tbody>
+  {% for obj, valores in filas %}
+  <tr>{% for v in valores %}<td>{{ v }}</td>{% endfor %}
+    <td class="text-end text-nowrap">
+      <a class="btn btn-sm btn-outline-primary" href="{% url 'core:mantenedor_editar' m.slug obj.pk %}">Editar</a>
+      <a class="btn btn-sm btn-outline-danger" href="{% url 'core:mantenedor_eliminar' m.slug obj.pk %}" aria-label="Eliminar {{ obj }}"><i class="bi bi-trash"></i></a>
+    </td></tr>
+  {% empty %}<tr><td colspan="{{ encabezados|length|add:1 }}" class="text-center text-muted py-4">Sin registros.</td></tr>{% endfor %}
+  </tbody></table></div>
+  <div class="card-footer bg-white">{% include "includes/paginacion.html" %}</div></div>
+{% endblock %}

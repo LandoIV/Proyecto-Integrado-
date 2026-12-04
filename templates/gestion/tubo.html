@@ -1,0 +1,33 @@
+{% extends "base.html" %}
+{% block titulo %}Tubo de compromisos{% endblock %}
+{% block contenido %}
+<div class="d-flex flex-wrap justify-content-between align-items-center gap-2 mb-3">
+  <div><h1 class="titulo-pagina">Tubo de compromisos</h1>
+    <div class="subtitulo">Agenda colectiva de la delegación: todos ven el Tubo; solo el responsable modifica mientras no esté aprobado.</div></div>
+  <div class="d-flex gap-2">
+    <a class="btn btn-outline-secondary" href="?{{ request.GET.urlencode }}&exportar=csv"><i class="bi bi-download"></i> Exportar CSV</a>
+    {% if puede_crear %}<a class="btn btn-primary" href="{% url 'gestion:compromiso_nuevo' %}"><i class="bi bi-plus-lg"></i> Nuevo compromiso</a>{% endif %}
+  </div>
+</div>
+<div class="row g-2 mb-3">
+  {% for etiqueta, n in resumen.items %}
+  <div class="col-6 col-md"><div class="card h-100"><div class="card-body py-2"><div class="kpi-label">{{ etiqueta }}</div><div class="kpi">{{ n }}</div></div></div></div>
+  {% endfor %}
+  <div class="col-6 col-md"><a href="?estado=VENCIDO" class="text-decoration-none"><div class="card h-100 border-start border-4 border-danger"><div class="card-body py-2"><div class="kpi-label text-danger">Vencidos</div><div class="kpi text-danger">{{ vencidos }}</div></div></div></a></div>
+</div>
+<form class="row g-2 mb-3" method="get" action="{% url 'gestion:tubo' %}" data-busqueda-dinamica="#tubo-resultados" role="search">
+  <div class="col-md-4"><input class="form-control" name="q" value="{{ request.GET.q }}" placeholder="Buscar por código, RUT o nombre…" aria-label="Buscar por código, RUT o nombre" autocomplete="off"></div>
+  <div class="col-md-2"><select class="form-select" name="estado" aria-label="Estado"><option value="">Todos los estados</option>
+    {% for v, t in estados %}<option value="{{ v }}" {% if request.GET.estado == v %}selected{% endif %}>{{ t }}</option>{% endfor %}
+    <option value="VENCIDO" {% if request.GET.estado == 'VENCIDO' %}selected{% endif %}>Vencidos</option></select></div>
+  <div class="col-md-2"><select class="form-select" name="responsable" aria-label="Responsable"><option value="">Todos los responsables</option>
+    {% for r in responsables %}<option value="{{ r.pk }}" {% if request.GET.responsable == r.pk|stringformat:'s' %}selected{% endif %}>{{ r.get_full_name }}</option>{% endfor %}</select></div>
+  {% if user.ve_todas_las_delegaciones %}
+  <div class="col-md-2"><select class="form-select" name="delegacion" aria-label="Delegación"><option value="">Todas las delegaciones</option>
+    {% for d in delegaciones %}<option value="{{ d.pk }}" {% if request.GET.delegacion == d.pk|stringformat:'s' %}selected{% endif %}>{{ d }}</option>{% endfor %}</select></div>
+  {% endif %}
+  <div class="col-6 col-md-1"><input class="form-control" type="date" name="desde" value="{{ request.GET.desde }}" aria-label="Fecha comprometida desde" title="Desde"></div>
+  <div class="col-6 col-md-1"><input class="form-control" type="date" name="hasta" value="{{ request.GET.hasta }}" aria-label="Fecha comprometida hasta" title="Hasta"></div>
+</form>
+<div id="tubo-resultados" aria-live="polite">{% include "gestion/_tubo_filas.html" %}</div>
+{% endblock %}

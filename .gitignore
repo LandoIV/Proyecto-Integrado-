@@ -1,0 +1,18 @@
+.venv/
+__pycache__/
+*.pyc
+.env
+db.sqlite3
+evidencias_privadas/
+staticfiles/
+*.log
+.coverage
+htmlcov/
+*.sqlite3-journal
+.pytest_cache/
+node_modules/
+
+# Windows, OneDrive y archivos temporales de Office
+Thumbs.db
+desktop.ini
+~$*

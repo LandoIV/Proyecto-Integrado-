@@ -1,0 +1,532 @@
+<!doctype html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<title>Plan de Mantención · SGR · Sistema de Gestión de Resultados</title>
+<link rel="stylesheet" href="estilo_doc.css">
+</head>
+<body>
+
+<!-- ============================================================ PORTADA -->
+<section class="portada">
+  <div>
+    <div class="franja"></div>
+    <div class="institucion">INACAP · Área Tecnología de la Información y Ciberseguridad<br>Analista Programador · Proyecto Integrado</div>
+  </div>
+  <div>
+    <div class="titulo">Plan de Mantención del SGR · Sistema de Gestión de Resultados</div>
+    <div class="subtitulo">Evaluación 4 (Unidad 4) · Mantención correctiva, preventiva, adaptativa y perfectiva</div>
+    <p style="margin-top:6mm;color:#5c636a;text-align:left">Roles, recursos, frecuencias, herramientas, acuerdos de nivel de servicio y cronograma del primer año de operación, según ISO/IEC/IEEE 14764:2022.</p>
+  </div>
+  <table class="datos">
+    <tr><td>Estudiante</td><td><span class="completar">[Nombre del estudiante]</span> (trabajo individual)</td></tr>
+    <tr><td>Docente</td><td><span class="completar">[Nombre del docente]</span></td></tr>
+    <tr><td>Sede</td><td><span class="completar">[Sede]</span></td></tr>
+    <tr><td>Sistema</td><td>SGR 1.0.0 (web, app móvil PWA y base de datos PostgreSQL)</td></tr>
+    <tr><td>Vigencia del plan</td><td>Enero a diciembre de 2027, con revisión trimestral</td></tr>
+    <tr><td>Fecha</td><td>Diciembre de 2026</td></tr>
+  </table>
+</section>
+
+<!-- ============================================================ ÍNDICE -->
+<section class="indice">
+<h1 class="sin-salto" style="break-before:page">Índice</h1>
+<ol>
+  <li><a href="#objetivo">1. Objetivo, alcance y marco de referencia</a></li>
+  <li><a href="#inventario">2. Inventario de componentes y ciclo de vida</a></li>
+  <li><a href="#roles">3. Roles y responsabilidades (matriz RACI)</a></li>
+  <li><a href="#recursos">4. Recursos: humanos, técnicos, herramientas y presupuesto</a></li>
+  <li><a href="#tipos">5. Tipos de mantención</a>
+    <ol><li><a href="#correctiva">5.1 Correctiva</a></li><li><a href="#preventiva">5.2 Preventiva</a></li>
+    <li><a href="#adaptativa">5.3 Adaptativa</a></li><li><a href="#perfectiva">5.4 Perfectiva</a></li></ol></li>
+  <li><a href="#cambios">6. Gestión de cambios, versiones y despliegues</a></li>
+  <li><a href="#respaldo">7. Respaldo, recuperación y continuidad</a></li>
+  <li><a href="#monitoreo">8. Monitoreo, soporte e indicadores</a></li>
+  <li><a href="#seguridad">9. Seguridad y protección de datos en la mantención</a></li>
+  <li><a href="#cronograma">10. Cronograma anual 2027</a></li>
+  <li><a href="#riesgos">11. Riesgos de la mantención</a></li>
+  <li><a href="#runbooks">12. Procedimientos operativos (runbooks)</a></li>
+  <li><a href="#formularios">13. Formularios y bitácora</a></li>
+</ol>
+</section>
+
+<!-- ============================================================ 1 -->
+<h1 id="objetivo">1. Objetivo, alcance y marco de referencia</h1>
+<p><strong>Objetivo.</strong> Mantener el SGR disponible, seguro, correcto y útil para las Delegaciones Municipales durante su operación. El plan define qué se hace, quién lo hace, con qué frecuencia, con qué herramientas y cómo se mide. Su enfoque es <strong>proactivo</strong>: la mayor parte del esfuerzo está programada (preventiva, adaptativa y perfectiva) para que la correctiva sea la excepción.</p>
+<p><strong>Alcance.</strong> El plan cubre:</p>
+<ul>
+  <li>El código del SGR, con sus aplicaciones Django <code>core</code>, <code>metas</code>, <code>gestion</code> y <code>panel</code>, y la app móvil PWA.</li>
+  <li>La base de datos PostgreSQL y las evidencias almacenadas.</li>
+  <li>La infraestructura en AWS: EC2, RDS y S3.</li>
+  <li>Las dependencias de software.</li>
+  <li>Los certificados TLS.</li>
+  <li>La documentación: manuales, informe de pruebas y este plan.</li>
+</ul>
+<p>No cubre el hardware de los usuarios ni la red municipal.</p>
+<p><strong>Marco de referencia.</strong></p>
+<ul>
+  <li><strong>ISO/IEC/IEEE 14764:2022</strong> define los cuatro tipos de mantención y el proceso: implementación, análisis del problema o la modificación, implementación de la modificación, revisión y aceptación, migración y retiro.</li>
+  <li>Las prácticas de <strong>ITIL 4</strong> ordenan la gestión de incidentes, problemas y cambios.</li>
+  <li><strong>ISO/IEC 25010</strong> define los atributos de calidad que se cuidan.</li>
+  <li>El <strong>OWASP Top 10</strong> guía la seguridad.</li>
+  <li>La <strong>Ley 21.719</strong> (protección de datos personales, vigente desde el 1 de diciembre de 2026) y la <strong>Ley 21.663</strong> (Marco de Ciberseguridad) son el marco legal.</li>
+</ul>
+<div class="flujo">
+  <div><b>1. Registro</b>Incidente o solicitud de cambio, con un formulario único (sección 13).</div>
+  <div><b>2. Clasificación</b>Tipo de mantención y prioridad (P1 a P4).</div>
+  <div><b>3. Análisis</b>Impacto en datos, reglas, seguridad y usuarios. Estimación.</div>
+  <div><b>4. Aprobación</b>Dueño funcional, o directa si es un P1.</div>
+  <div><b>5. Implementación</b>Rama, prueba de regresión e integración continua en verde.</div>
+  <div><b>6. Aceptación</b>Prueba de usuarios clave en el ambiente de pruebas.</div>
+  <div><b>7. Despliegue</b>En la ventana de mantención, con respaldo previo (RB-01).</div>
+  <div><b>8. Cierre</b>Bitácora, notas de versión y documentación al día.</div>
+</div>
+<p style="text-align:center;color:#5c636a;font-size:9pt;margin-top:-3mm">Figura 1. Ciclo de vida de toda modificación del SGR (proceso ISO/IEC/IEEE 14764).</p>
+
+<!-- ============================================================ 2 -->
+<h1 id="inventario">2. Inventario de componentes y ciclo de vida</h1>
+<p>Cada componente tiene una versión fija y una fecha de fin de soporte conocida. Esto permite planificar las actualizaciones con anticipación, en vez de reaccionar cuando una versión deja de recibir parches.</p>
+<table>
+  <thead><tr><th style="width:22%">Componente</th><th style="width:16%">Versión actual</th><th style="width:20%">Fin de soporte</th><th>Acción planificada</th></tr></thead>
+  <tr><td>Django (framework)</td><td>5.2.20 LTS</td><td>Abril de 2028</td><td>Aplicar los parches 5.2.x cada mes. Migrar a Django 6.2 LTS (publicación prevista para abril de 2027) en el T3 de 2027 (v1.3).</td></tr>
+  <tr><td>Python</td><td>3.13</td><td>Octubre de 2029</td><td>Aplicar las versiones de corrección al reconstruir el servidor. Evaluar 3.14 junto con Django 6.2.</td></tr>
+  <tr><td>PostgreSQL (Amazon RDS)</td><td>16</td><td>Noviembre de 2028</td><td>Aceptar las versiones menores en la ventana de RDS. Migrar a PostgreSQL 18 en el T4 de 2027 (v2.0) con una implementación azul/verde de RDS.</td></tr>
+  <tr><td>Sistema operativo (EC2)</td><td>Ubuntu 24.04 LTS</td><td>Abril de 2029 (soporte estándar)</td><td>Parches de seguridad diarios (<code>unattended-upgrades</code>) y reinicio mensual. Planificar Ubuntu 26.04 LTS para 2028.</td></tr>
+  <tr><td>Pillow (validación de imágenes)</td><td>13.0.0</td><td>Según los avisos de seguridad</td><td>Auditoría semanal con <code>pip-audit</code>. El 04-12-2026 se corrigieron 76 avisos al pasar de 11.3.0 a 13.0.0.</td></tr>
+  <tr><td>psycopg, whitenoise, gunicorn, tzdata</td><td>3.2.13 · 6.12.0 · 23.0.0 · 2026.6</td><td>Según los avisos de seguridad</td><td>Dependabot semanal. <code>tzdata</code> se actualiza ante cambios de horario oficial de Chile.</td></tr>
+  <tr><td>Bootstrap, Bootstrap Icons, Chart.js (CDN con SRI)</td><td>5.3.3 · 1.11.3 · 4.4.4</td><td>Sin fecha (mantenidos)</td><td>Revisión semestral. Al actualizar, recalcular el hash SRI y probar los gráficos.</td></tr>
+  <tr><td>Nginx y certbot</td><td>Paquetes de Ubuntu</td><td>Junto con el sistema operativo</td><td>Renovación automática del certificado TLS (temporizador de certbot), con verificación semanal de la fecha de vencimiento.</td></tr>
+  <tr><td>Datos: base y evidencias</td><td>17 tablas propias y archivos de hasta 5 MB</td><td>Retención definida (sección 9)</td><td>Respaldo diario y prueba de restauración mensual. Revisión del crecimiento cada mes.</td></tr>
+  <tr><td>Documentación</td><td>Informe final, manuales, este plan y README</td><td>No aplica</td><td>Se actualiza con cada versión: es parte de la definición de «terminado».</td></tr>
+</table>
+
+<!-- ============================================================ 3 -->
+<h1 id="roles">3. Roles y responsabilidades (matriz RACI)</h1>
+<p>Los roles se definen por función. El responsable técnico es el desarrollador del SGR, autor del sistema. Las contrapartes municipales asumen los roles funcionales y de plataforma.</p>
+<table>
+  <thead><tr><th style="width:9%">Sigla</th><th style="width:25%">Rol</th><th style="width:22%">Asignado a</th><th>Responsabilidades principales</th></tr></thead>
+  <tr><td><strong>RT</strong></td><td>Responsable técnico de mantención</td><td>Desarrollador del SGR</td><td>Diagnosticar y corregir fallas. Aplicar parches y actualizaciones. Desplegar versiones. Vigilar respaldos y alertas. Mantener las pruebas automatizadas y la documentación. Emitir el reporte mensual.</td></tr>
+  <tr><td><strong>DF</strong></td><td>Dueño funcional</td><td>Coordinador(a) de Delegaciones</td><td>Priorizar el backlog. Aprobar cambios y despliegues. Definir reglas de negocio (metas, ponderaciones, topes). Abrir y cerrar períodos.</td></tr>
+  <tr><td><strong>AP</strong></td><td>Administrador de plataforma</td><td>Departamento de Informática municipal</td><td>Cuenta AWS, accesos IAM con MFA, red y dominio. Control de costos. Custodia de los respaldos externos.</td></tr>
+  <tr><td><strong>N1</strong></td><td>Soporte de primer nivel</td><td>Usuario con rol Administrador en el SGR</td><td>Atender consultas. Crear y desactivar cuentas. Restablecer contraseñas. Registrar incidentes y derivarlos.</td></tr>
+  <tr><td><strong>UC</strong></td><td>Usuarios clave</td><td>Delegados(as) de cada delegación</td><td>Reportar fallas. Probar los cambios antes de producción (aceptación). Replicar la capacitación en su equipo.</td></tr>
+  <tr><td><strong>SI</strong></td><td>Encargado de seguridad de la información</td><td>Según la estructura municipal</td><td>Conducir los incidentes de seguridad y las notificaciones legales (Leyes 21.719 y 21.663). Revisar los accesos.</td></tr>
+</table>
+<p style="font-size:9pt;color:#5c636a">R = realiza · A = aprueba y rinde cuentas · C = es consultado · I = es informado.</p>
+<table class="raci">
+  <thead><tr><th>Actividad</th><th>RT</th><th>DF</th><th>AP</th><th>N1</th><th>UC</th><th>SI</th></tr></thead>
+  <tr><td>Registrar y clasificar incidentes</td><td>C</td><td>I</td><td>–</td><td>R/A</td><td>C</td><td>–</td></tr>
+  <tr><td>Corregir defectos (correctiva)</td><td>R/A</td><td>I</td><td>–</td><td>I</td><td>C</td><td>–</td></tr>
+  <tr><td>Priorizar el backlog y aprobar cambios</td><td>C</td><td>R/A</td><td>I</td><td>–</td><td>C</td><td>–</td></tr>
+  <tr><td>Prueba de aceptación de una versión</td><td>C</td><td>A</td><td>–</td><td>–</td><td>R</td><td>–</td></tr>
+  <tr><td>Despliegue a producción (RB-01)</td><td>R</td><td>A</td><td>I</td><td>I</td><td>I</td><td>–</td></tr>
+  <tr><td>Respaldo diario y prueba de restauración (RB-02, RB-03)</td><td>R</td><td>I</td><td>A</td><td>–</td><td>–</td><td>I</td></tr>
+  <tr><td>Parches del sistema operativo y de las dependencias</td><td>R/A</td><td>–</td><td>C</td><td>–</td><td>–</td><td>I</td></tr>
+  <tr><td>Monitoreo, alertas y reporte mensual</td><td>R</td><td>I</td><td>A</td><td>–</td><td>–</td><td>I</td></tr>
+  <tr><td>Altas y bajas de usuarios (RB-07)</td><td>–</td><td>A</td><td>–</td><td>R</td><td>C</td><td>I</td></tr>
+  <tr><td>Apertura y cierre de período (RB-06)</td><td>C</td><td>R/A</td><td>–</td><td>–</td><td>C</td><td>–</td></tr>
+  <tr><td>Incidente de seguridad o brecha de datos (RB-05)</td><td>R</td><td>I</td><td>R</td><td>I</td><td>I</td><td>A</td></tr>
+  <tr><td>Revisión de accesos (SGR, AWS, SSH)</td><td>R</td><td>C</td><td>R</td><td>–</td><td>–</td><td>A</td></tr>
+  <tr><td>Costos y capacidad de AWS</td><td>C</td><td>I</td><td>R/A</td><td>–</td><td>–</td><td>–</td></tr>
+  <tr><td>Capacitación de usuarios</td><td>R</td><td>A</td><td>–</td><td>C</td><td>R</td><td>–</td></tr>
+  <tr><td>Actualización de manuales y de este plan</td><td>R/A</td><td>C</td><td>C</td><td>I</td><td>I</td><td>C</td></tr>
+</table>
+
+<!-- ============================================================ 4 -->
+<h1 id="recursos">4. Recursos: humanos, técnicos, herramientas y presupuesto</h1>
+<h2>4.1 Recursos humanos: bolsa de horas mensual</h2>
+<table>
+  <thead><tr><th>Tipo de mantención</th><th class="num">Horas al mes</th><th>Contenido</th></tr></thead>
+  <tr><td>Preventiva</td><td class="num">10</td><td>Revisión de alertas y registros, parches, prueba de restauración, auditoría de dependencias, reporte mensual.</td></tr>
+  <tr><td>Correctiva (reserva)</td><td class="num">8</td><td>Atención de incidentes según el acuerdo de servicio. Las horas no usadas pasan a la perfectiva.</td></tr>
+  <tr><td>Adaptativa</td><td class="num">6</td><td>Promedio anual. Se concentra en las migraciones de Django y PostgreSQL y en la adecuación a la Ley 21.719.</td></tr>
+  <tr><td>Perfectiva</td><td class="num">16</td><td>Mejoras del backlog priorizado por el dueño funcional.</td></tr>
+  <tr><th>Total</th><th class="num">40</th><th>Unas 10 horas por semana del responsable técnico. A esto se suman unas 2 horas al mes del dueño funcional y 1 hora al mes por usuario clave para las pruebas de aceptación.</th></tr>
+</table>
+<h2>4.2 Recursos técnicos: ambientes</h2>
+<table>
+  <thead><tr><th style="width:20%">Ambiente</th><th>Infraestructura</th><th style="width:34%">Uso</th></tr></thead>
+  <tr><td>Desarrollo</td><td>Equipo del responsable técnico: Python 3.13, SQLite o Docker Compose con PostgreSQL 16, y datos ficticios (<code>cargar_demo</code>).</td><td>Programar y ejecutar las pruebas antes de cada cambio.</td></tr>
+  <tr><td>Pruebas (staging)</td><td>EC2 t3.micro con Docker Compose (PostgreSQL 16 + SGR), en un dominio interno con TLS.</td><td>Aceptación por usuarios clave, prueba de restauración mensual y escaneo de seguridad.</td></tr>
+  <tr><td>Producción</td><td>EC2 t3.small (Ubuntu 24.04, Nginx y Gunicorn) + Amazon RDS PostgreSQL 16 (db.t4g.micro, cifrado) + S3 para respaldos.</td><td>Operación diaria de las seis delegaciones.</td></tr>
+</table>
+<p>Los datos de producción nunca se copian al ambiente de pruebas sin anonimizarlos. La prueba de restauración usa un respaldo real en una base aislada que se elimina al terminar, y el acceso queda registrado.</p>
+<h2>4.3 Herramientas</h2>
+<table>
+  <thead><tr><th style="width:24%">Herramienta</th><th>Uso en la mantención</th><th style="width:18%">Tipo</th></tr></thead>
+  <tr><td>GitHub (repositorio, Issues, Projects)</td><td>Control de versiones, registro de incidentes y solicitudes, tablero del backlog y notas de versión.</td><td>Todas</td></tr>
+  <tr><td>GitHub Actions (<code>.github/workflows/ci.yml</code>)</td><td>En cada cambio y cada martes: pruebas sobre PostgreSQL 16, migraciones al día, <code>pip-audit</code> y <code>check --deploy</code>.</td><td>Correctiva, preventiva</td></tr>
+  <tr><td>Dependabot (<code>.github/dependabot.yml</code>)</td><td>Propone actualizaciones de pip, Docker y Actions como pull requests.</td><td>Preventiva, adaptativa</td></tr>
+  <tr><td>Pruebas del SGR (<code>manage.py test</code>)</td><td>76 pruebas de regresión. Toda corrección agrega la prueba que reproduce la falla.</td><td>Correctiva, perfectiva</td></tr>
+  <tr><td><code>pruebas/carga.py</code></td><td>Prueba de carga trimestral para comparar con la línea base (p95 de 1.628 ms con 50 usuarios).</td><td>Preventiva</td></tr>
+  <tr><td>OWASP ZAP (escaneo base)</td><td>Escaneo de seguridad trimestral del ambiente de pruebas.</td><td>Preventiva</td></tr>
+  <tr><td>Amazon CloudWatch</td><td>Métricas y alarmas de EC2 y RDS (CPU, memoria, disco, conexiones, almacenamiento) y registros centralizados.</td><td>Preventiva</td></tr>
+  <tr><td>Monitor externo (UptimeRobot o CloudWatch Synthetics)</td><td>Revisa <code>/ingresar/</code> cada minuto y alerta por correo si no responde.</td><td>Correctiva</td></tr>
+  <tr><td>RDS Backups, <code>deploy/respaldo.sh</code> y S3</td><td>Respaldos automáticos con recuperación a un punto en el tiempo, volcado diario cifrado y retención por ciclo de vida.</td><td>Preventiva</td></tr>
+  <tr><td><code>deploy/desplegar.sh</code> y <code>deploy/restaurar.sh</code></td><td>Despliegue con respaldo previo, prueba de humo y reversión automática. Restauración guiada.</td><td>Todas</td></tr>
+  <tr><td>Auditoría interna del SGR (<code>/auditoria/</code>)</td><td>Ingresos, bloqueos, validaciones, exportaciones y cambios. Revisión semanal de anomalías.</td><td>Preventiva, seguridad</td></tr>
+  <tr><td>journalctl, registros de Nginx y <code>pg_stat_statements</code></td><td>Diagnóstico de errores y de consultas lentas.</td><td>Correctiva, preventiva</td></tr>
+  <tr><td>Lighthouse y axe DevTools</td><td>Revisión semestral de PWA, rendimiento y accesibilidad (WCAG 2.1 AA).</td><td>Perfectiva</td></tr>
+</table>
+<h2>4.4 Presupuesto referencial de infraestructura (mensual)</h2>
+<table>
+  <thead><tr><th>Recurso (región sa-east-1)</th><th class="num">US$ al mes (aprox.)</th><th>Observación</th></tr></thead>
+  <tr><td>EC2 t3.small + 30 GB gp3 (producción)</td><td class="num">28 – 32</td><td>Puede reservarse por 1 año para ahorrar cerca de un 30 %.</td></tr>
+  <tr><td>RDS PostgreSQL db.t4g.micro + 20 GB + respaldos de 7 días</td><td class="num">25 – 30</td><td>Instancia en una sola zona. Multi-AZ duplica este valor (evaluar según la disponibilidad exigida).</td></tr>
+  <tr><td>EC2 t3.micro (pruebas)</td><td class="num">8 – 12</td><td>Puede apagarse fuera de los días de prueba.</td></tr>
+  <tr><td>S3 (respaldos y evidencias) y CloudWatch</td><td class="num">3 – 6</td><td>S3 Standard-IA, ciclo de vida a Glacier y alarmas básicas.</td></tr>
+  <tr><th>Total estimado</th><th class="num">64 – 80</th><th>Valores referenciales a diciembre de 2026. El AP debe confirmarlos en la calculadora de precios de AWS antes de contratar.</th></tr>
+</table>
+
+<!-- ============================================================ 5 -->
+<h1 id="tipos">5. Tipos de mantención</h1>
+<h2 id="correctiva">5.1 Mantención correctiva</h2>
+<p><strong>Objetivo:</strong> restablecer el funcionamiento correcto cuando se detecta una falla en producción.</p>
+<p><strong>Disparadores:</strong></p>
+<ul>
+  <li>Reporte de un usuario a soporte de primer nivel.</li>
+  <li>Alerta del monitor externo o de CloudWatch.</li>
+  <li>Error registrado en los registros del servidor.</li>
+  <li>Cálculo de cumplimiento que no coincide con la regla del cliente.</li>
+</ul>
+<h3>Clasificación y acuerdo de nivel de servicio (SLA)</h3>
+<table>
+  <thead><tr><th style="width:15%">Prioridad</th><th>Criterio y ejemplos</th><th style="width:14%">Respuesta</th><th style="width:16%">Solución temporal</th><th style="width:15%">Solución definitiva</th></tr></thead>
+  <tr><td><strong>P1 · Crítica</strong></td><td>Sistema caído, pérdida o corrupción de datos, o brecha de seguridad. Ejemplo: nadie puede ingresar, o se pueden ver datos de otra delegación.</td><td>1 hora hábil</td><td>4 horas</td><td>1 día hábil</td></tr>
+  <tr><td><strong>P2 · Alta</strong></td><td>Función principal sin alternativa. Ejemplo: no se pueden registrar actividades, o el semáforo calcula mal.</td><td>4 horas hábiles</td><td>1 día hábil</td><td>3 días hábiles</td></tr>
+  <tr><td><strong>P3 · Media</strong></td><td>Falla con alternativa de uso. Ejemplo: la exportación CSV falla, pero el listado funciona.</td><td>1 día hábil</td><td>No aplica</td><td>10 días hábiles</td></tr>
+  <tr><td><strong>P4 · Baja</strong></td><td>Detalle visual o de texto que no impide el trabajo.</td><td>3 días hábiles</td><td>No aplica</td><td>Próxima versión planificada</td></tr>
+</table>
+<p>El horario de atención es de lunes a viernes, de 08:30 a 17:30. Un P1 fuera de ese horario se atiende en cuanto se recibe la alerta del monitor. Los lunes son el último día para ingresar la semana anterior, por lo que una falla de ingreso ese día sube un nivel de prioridad.</p>
+<h3>Procedimiento</h3>
+<ol>
+  <li><strong>Registro</strong> (N1): se crea un issue con el formulario F-01. Incluye usuario, perfil, pantalla, hora, pasos y captura. Nunca se incluyen contraseñas ni datos de vecinos.</li>
+  <li><strong>Clasificación</strong> (RT): se asigna la prioridad y se confirma la recepción al usuario dentro del plazo de respuesta.</li>
+  <li><strong>Diagnóstico:</strong> se revisan los registros (<code>journalctl -u sgr</code>, Nginx), la auditoría del SGR y el estado de RDS. Luego se reproduce la falla en desarrollo con datos ficticios.</li>
+  <li><strong>Prueba que falla primero:</strong> se escribe la prueba automatizada que reproduce el defecto, para que no vuelva a ocurrir.</li>
+  <li><strong>Corrección</strong> en una rama <code>fix/…</code>, o <code>hotfix/…</code> si es P1 o P2. La integración continua debe quedar en verde.</li>
+  <li><strong>Despliegue:</strong> se usa RB-01 con una versión de corrección (por ejemplo, 1.0.1). Un P1 o P2 puede desplegarse fuera de la ventana, avisando al dueño funcional.</li>
+  <li><strong>Cierre:</strong> se confirma con el usuario y se registra la causa raíz en la bitácora. Si se cumple un patrón, se actualizan el manual o las preguntas frecuentes.</li>
+  <li><strong>Análisis posterior</strong> (P1 y P2): en 5 días hábiles se responde qué pasó, por qué (técnica de los 5 porqués), cómo se detectó y qué acción preventiva evita que se repita. El análisis busca causas, no culpables.</li>
+</ol>
+
+<h2 id="preventiva">5.2 Mantención preventiva</h2>
+<p><strong>Objetivo:</strong> detectar y corregir fallas latentes antes de que afecten a los usuarios: vulnerabilidades, falta de espacio, respaldos que no se pueden restaurar, degradación del rendimiento y cuentas sin uso.</p>
+<table>
+  <thead><tr><th style="width:13%">Frecuencia</th><th>Actividad</th><th style="width:20%">Herramienta</th><th style="width:8%">Rol</th></tr></thead>
+  <tr><td rowspan="4"><strong>Diaria</strong> (automática)</td><td>Respaldo de la base de datos y de las evidencias a las 02:00, con verificación de integridad y copia en S3.</td><td><code>respaldo.sh</code>, cron, S3</td><td>RT</td></tr>
+  <tr><td>Parches de seguridad del sistema operativo.</td><td><code>unattended-upgrades</code></td><td>RT</td></tr>
+  <tr><td>Monitoreo de disponibilidad cada minuto y alarmas (CPU &gt; 80 % por 10 min, disco &gt; 80 %, almacenamiento de RDS &lt; 20 %, errores 5xx &gt; 1 %).</td><td>Monitor externo, CloudWatch</td><td>RT/AP</td></tr>
+  <tr><td>Revisión de la bandeja de alertas, a las 08:30.</td><td>Correo de alertas</td><td>RT</td></tr>
+  <tr><td rowspan="4"><strong>Semanal</strong> (martes)</td><td>Auditoría de dependencias y ejecución completa de las pruebas.</td><td>GitHub Actions, <code>pip-audit</code></td><td>RT</td></tr>
+  <tr><td>Revisión de registros: errores 5xx, excepciones de Django y consultas lentas.</td><td>journalctl, Nginx, <code>pg_stat_statements</code></td><td>RT</td></tr>
+  <tr><td>Revisión de la auditoría: bloqueos por intentos fallidos, ingresos fuera de horario y exportaciones masivas.</td><td><code>/auditoria/</code></td><td>RT</td></tr>
+  <tr><td>Revisión del registro de respaldos y del vencimiento del certificado TLS.</td><td><code>respaldo.log</code>, certbot</td><td>RT</td></tr>
+  <tr><td rowspan="6"><strong>Mensual</strong></td><td>Aplicar las versiones de corrección de Django 5.2.x y de las dependencias (Dependabot), y reiniciar el servidor en la ventana de mantención.</td><td>RB-01</td><td>RT</td></tr>
+  <tr><td><strong>Prueba de restauración</strong> del respaldo del día en el ambiente de pruebas, midiendo el tiempo total (RTO).</td><td>RB-03</td><td>RT</td></tr>
+  <tr><td>Revisión de cuentas: desactivar funcionarios desvinculados y cuentas sin ingreso por más de 60 días.</td><td>Mantenedor de usuarios</td><td>N1/DF</td></tr>
+  <tr><td>Capacidad: crecimiento de la base y de las evidencias, conexiones de RDS y costo de AWS frente al presupuesto.</td><td>CloudWatch, Billing</td><td>RT/AP</td></tr>
+  <tr><td>Revisión de la integridad de los datos: compromisos vencidos sin gestión y validaciones pendientes con más de 10 días.</td><td>Dashboard, Tubo</td><td>RT/DF</td></tr>
+  <tr><td>Reporte mensual de mantención para el dueño funcional (sección 8.3).</td><td>Plantilla F-03</td><td>RT</td></tr>
+  <tr><td rowspan="4"><strong>Trimestral</strong> (mitad del trimestre, fuera del cierre)</td><td>Escaneo OWASP ZAP del ambiente de pruebas y corrección de los hallazgos.</td><td>OWASP ZAP</td><td>RT</td></tr>
+  <tr><td>Prueba de carga con 10, 25 y 50 usuarios, comparada con la línea base.</td><td><code>pruebas/carga.py</code></td><td>RT</td></tr>
+  <tr><td>Revisión de accesos: usuarios IAM con MFA, llaves SSH, grupos de seguridad y roles del SGR.</td><td>Consola de AWS</td><td>AP/SI</td></tr>
+  <tr><td>Revisión del backlog y del cronograma con el dueño funcional.</td><td>GitHub Projects</td><td>DF/RT</td></tr>
+  <tr><td rowspan="3"><strong>Semestral</strong></td><td><strong>Simulacro de recuperación ante desastre:</strong> reconstruir el SGR completo desde cero (nueva EC2 y restauración de RDS y evidencias) y medir el RTO.</td><td>RB-03, Manual de Instalación</td><td>RT/AP</td></tr>
+  <tr><td>Revisión de accesibilidad y PWA, y de las versiones de las librerías de interfaz.</td><td>Lighthouse, axe</td><td>RT</td></tr>
+  <tr><td>Encuesta de satisfacción de usuarios (escala de 1 a 5).</td><td>Formulario</td><td>DF</td></tr>
+  <tr><td rowspan="3"><strong>Anual</strong></td><td>Revisión de seguridad externa o pentest acotado.</td><td>Tercero o equipo municipal</td><td>SI</td></tr>
+  <tr><td>Revisión de los plazos de fin de soporte (sección 2) y actualización de este plan.</td><td>Este documento</td><td>RT/DF</td></tr>
+  <tr><td>Rotación de la clave secreta de Django y de la contraseña de la base de datos (RB-08), y renovación del dominio.</td><td>RB-08</td><td>RT/AP</td></tr>
+</table>
+
+<h2 id="adaptativa">5.3 Mantención adaptativa</h2>
+<p><strong>Objetivo:</strong> mantener el SGR funcionando ante cambios de su entorno: legales, tecnológicos u organizacionales. Se revisa cada trimestre si hay cambios en el horizonte.</p>
+<table>
+  <thead><tr><th style="width:24%">Cambio en el entorno</th><th>Adaptación planificada</th><th style="width:14%">Cuándo</th><th style="width:9%">Horas</th></tr></thead>
+  <tr><td><strong>Ley 21.719</strong> (protección de datos personales), vigente desde el 1 de diciembre de 2026</td><td>
+    <ul>
+      <li>Aviso de privacidad visible en el ingreso y en la app.</li>
+      <li>Procedimiento y función para atender los derechos de los titulares (acceso, rectificación, supresión, oposición, portabilidad y bloqueo) sobre los datos de vecinos: búsqueda por RUT, exportación y anonimización.</li>
+      <li>Política de retención: los datos de contacto de vecinos se anonimizan 24 meses después del cierre del período, con un plazo a validar con el área jurídica.</li>
+      <li>Registro de actividades de tratamiento y protocolo de notificación de brechas.</li>
+    </ul></td><td>T1 2027 (v1.1)</td><td class="num">24</td></tr>
+  <tr><td><strong>Ley 21.663</strong> (Marco de Ciberseguridad)</td><td>Incorporar al runbook RB-05 el reporte de incidentes al CSIRT Nacional (ANCI), según corresponda, y conservar las evidencias del incidente.</td><td>T1 2027</td><td class="num">4</td></tr>
+  <tr><td><strong>Django 6.2 LTS</strong> (publicación prevista para abril de 2027). Django 5.2 deja de recibir soporte en abril de 2028.</td><td>Actualizar en una rama, revisar las advertencias de obsolescencia, ejecutar las 76 pruebas más las nuevas y hacer la aceptación en el ambiente de pruebas. Se espera a la segunda versión de corrección (6.2.2).</td><td>T3 2027 (v1.3)</td><td class="num">24</td></tr>
+  <tr><td><strong>PostgreSQL 16 → 18</strong> (la 16 termina su soporte en noviembre de 2028)</td><td>Actualización mayor en RDS con implementación azul/verde. Antes, se valida en el ambiente de pruebas y se toma un respaldo manual.</td><td>T4 2027 (v2.0)</td><td class="num">12</td></tr>
+  <tr><td>Cambios de los navegadores y de las políticas PWA (iOS y Android)</td><td>Revisión semestral de la instalación, la cámara y el service worker en los dos sistemas.</td><td>Semestral</td><td class="num">4</td></tr>
+  <tr><td>Cambios en las reglas del cliente (ítems, cargos, ponderaciones, tope, umbral)</td><td>La mayoría son <strong>parámetros</strong> que el coordinador cambia en los mantenedores, sin programar. Solo una regla nueva requiere código, y entonces se trata como mantención perfectiva.</td><td>Al inicio de cada período</td><td class="num">—</td></tr>
+  <tr><td>Nueva delegación o reestructuración territorial</td><td>Se resuelve en los mantenedores (delegaciones, territorios, organizaciones). El RT verifica después los dashboards.</td><td>Según ocurra</td><td class="num">2</td></tr>
+  <tr><td>Cambio de horario oficial o de zona horaria de Chile</td><td>Actualizar <code>tzdata</code> (Dependabot) y verificar el cierre semanal y las fechas de vencimiento.</td><td>Según ocurra</td><td class="num">2</td></tr>
+</table>
+
+<h2 id="perfectiva">5.4 Mantención perfectiva</h2>
+<p><strong>Objetivo:</strong> mejorar el SGR según la experiencia de uso, los resultados de las pruebas y las solicitudes del cliente. El backlog se prioriza por valor y esfuerzo cada trimestre, con el dueño funcional.</p>
+<table>
+  <thead><tr><th style="width:5%">#</th><th>Mejora</th><th style="width:22%">Origen</th><th style="width:9%">Valor</th><th style="width:9%">Horas</th><th style="width:10%">Versión</th></tr></thead>
+  <tr><td>1</td><td>Calendario de feriados legales en el cálculo de días hábiles, mantenido por el coordinador.</td><td>Limitación del informe final</td><td>Alto</td><td class="num">12</td><td>v1.1</td></tr>
+  <tr><td>2</td><td>Caché de los indicadores del dashboard y del Tubo, que se renueva al validar.</td><td>Prueba de carga (p95 del dashboard: 1.966 ms)</td><td>Alto</td><td class="num">16</td><td>v1.1</td></tr>
+  <tr><td>3</td><td>Correo diario (07:00) a cada responsable con sus compromisos vencidos y por vencer.</td><td>Objetivo «cumplir lo comprometido»</td><td>Alto</td><td class="num">12</td><td>v1.1</td></tr>
+  <tr><td>4</td><td>Segundo factor de autenticación (TOTP) para los perfiles Coordinador y Administrador.</td><td>OWASP ASVS, Ley 21.663</td><td>Alto</td><td class="num">16</td><td>v1.2</td></tr>
+  <tr><td>5</td><td>Informe PDF de cierre de período por delegación, con semáforo y ranking.</td><td>Coordinación</td><td>Medio</td><td class="num">16</td><td>v1.2</td></tr>
+  <tr><td>6</td><td>Borradores sin conexión en la app (IndexedDB) que se envían al recuperar la señal.</td><td>Limitación del informe final (terreno rural)</td><td>Medio</td><td class="num">32</td><td>v1.3</td></tr>
+  <tr><td>7</td><td>Comparativo entre períodos por funcionario y delegación.</td><td>Coordinación</td><td>Medio</td><td class="num">16</td><td>v2.0</td></tr>
+  <tr><td>8</td><td>Notificaciones push en la app.</td><td>Usuarios en terreno</td><td>Bajo</td><td class="num">20</td><td>Por definir</td></tr>
+</table>
+<p><strong>Regla de capacidad:</strong> cada versión trimestral incluye como máximo unas 48 horas de perfectiva. Lo que no cabe pasa a la versión siguiente. Toda mejora llega con sus pruebas automatizadas y con el manual de usuario actualizado.</p>
+
+<!-- ============================================================ 6 -->
+<h1 id="cambios">6. Gestión de cambios, versiones y despliegues</h1>
+<h2>6.1 Versionado y ramas</h2>
+<ul>
+  <li><strong>Versionado semántico</strong> (MAYOR.MENOR.CORRECCIÓN): 1.0.1 es una corrección, 1.1.0 trae mejoras compatibles y 2.0.0 trae cambios mayores (por ejemplo, de plataforma). Cada versión tiene su etiqueta <code>vX.Y.Z</code> y su entrada en <code>CHANGELOG.md</code>.</li>
+  <li><strong>Ramas:</strong>
+    <ul>
+      <li><code>main</code> refleja producción y está protegida: solo recibe cambios por pull request con la integración continua en verde.</li>
+      <li><code>feat/…</code> es para mejoras.</li>
+      <li><code>fix/…</code> es para correcciones.</li>
+      <li><code>hotfix/…</code> es para P1 y P2.</li>
+    </ul></li>
+  <li><strong>Definición de terminado:</strong> el cambio está terminado cuando cumple todo lo siguiente:
+    <ul>
+      <li>Las pruebas están en verde y hay una prueba nueva que cubre el cambio.</li>
+      <li><code>pip-audit</code> no informa vulnerabilidades.</li>
+      <li>Las migraciones son reversibles o tienen un plan de respaldo.</li>
+      <li>El manual está actualizado si cambia la interfaz.</li>
+      <li>Las notas de versión están en lenguaje de usuario.</li>
+    </ul></li>
+</ul>
+<h2>6.2 Ventanas de mantención y congelamiento</h2>
+<table>
+  <thead><tr><th style="width:30%">Regla</th><th>Detalle y motivo</th></tr></thead>
+  <tr><td>Ventana regular</td><td><strong>Miércoles, de 19:00 a 21:00.</strong> Es un horario de bajo uso, lejos del cierre semanal.</td></tr>
+  <tr><td>Nunca los lunes</td><td>El lunes es el último día para ingresar la semana anterior (regla del cliente). Un despliegue ese día pone en riesgo los registros.</td></tr>
+  <tr><td>Congelamiento de cierre de período</td><td>No hay despliegues (salvo un P1) en los <strong>últimos 5 días hábiles de cada trimestre ni en la primera semana del siguiente</strong>, mientras se validan las actividades y se cierra el período.</td></tr>
+  <tr><td>Aviso a usuarios</td><td>Correo y mensaje en el SGR con 48 horas de anticipación, con la duración estimada y las novedades.</td></tr>
+  <tr><td>Monitoreo posterior</td><td>Durante 30 minutos tras desplegar se vigilan los errores. El día hábil siguiente se revisan los registros y la auditoría.</td></tr>
+</table>
+<h2>6.3 Despliegue y reversión</h2>
+<p>El despliegue usa el script <code>deploy/desplegar.sh</code> (RB-01), que sigue siempre la misma secuencia:</p>
+<ol>
+  <li>Respaldo previo obligatorio.</li>
+  <li>Copia de la versión en ejecución.</li>
+  <li>Instalación del código nuevo.</li>
+  <li>Instalación de las dependencias.</li>
+  <li><code>check --deploy</code>, migraciones y archivos estáticos.</li>
+  <li>Reinicio del servicio.</li>
+  <li>Prueba de humo.</li>
+</ol>
+<p>Si la prueba de humo falla, el script <strong>restaura automáticamente el código anterior</strong>. Si la versión aplicó migraciones, se restaura también la base con el respaldo del paso 1 (RB-03). El objetivo es volver a la versión anterior en menos de 30 minutos.</p>
+
+<!-- ============================================================ 7 -->
+<h1 id="respaldo" class="sin-salto" style="margin-top:10mm">7. Respaldo, recuperación y continuidad</h1>
+<table>
+  <thead><tr><th style="width:24%">Capa (regla 3-2-1)</th><th>Mecanismo</th><th style="width:18%">Frecuencia</th><th style="width:18%">Retención</th></tr></thead>
+  <tr><td>1. Respaldo automático de RDS</td><td>Instantáneas y registro de transacciones, con recuperación a cualquier punto en el tiempo.</td><td>Continua</td><td>7 días</td></tr>
+  <tr><td>2. Volcado lógico y evidencias</td><td><code>deploy/respaldo.sh</code>: <code>pg_dump</code> comprimido y verificado, más el archivo de evidencias, en el disco del servidor.</td><td>Diaria, 02:00</td><td>30 días</td></tr>
+  <tr><td>3. Copia externa cifrada</td><td>Sincronización con un bucket S3 privado (cifrado SSE, versionado y acceso por rol IAM de la EC2). El ciclo de vida mueve las copias a Glacier.</td><td>Diaria</td><td>12 meses (copia mensual)</td></tr>
+  <tr><td>Antes de cada cambio</td><td>Respaldo manual al iniciar RB-01 o RB-03, e instantánea manual de RDS antes de una actualización mayor.</td><td>Por cambio</td><td>Hasta la siguiente versión</td></tr>
+</table>
+<table>
+  <thead><tr><th>Objetivo de continuidad</th><th>Meta</th><th>Cómo se cumple y verifica</th></tr></thead>
+  <tr><td><strong>RPO</strong> (pérdida máxima de datos)</td><td>5 minutos (24 horas en el peor caso)</td><td>Recuperación a un punto en el tiempo de RDS. Si RDS no está disponible, el volcado diario en S3.</td></tr>
+  <tr><td><strong>RTO</strong> (tiempo máximo de recuperación)</td><td>4 horas</td><td>Medido en la prueba de restauración mensual y en el simulacro semestral de desastre.</td></tr>
+  <tr><td>Ingreso manual de contingencia</td><td>Sin pérdida de gestión</td><td>Si el SGR no está disponible más de 4 horas, se registra en la planilla de contingencia F-04 y se ingresa al SGR al restablecerse. El cierre semanal se extiende para la semana afectada por decisión del DF.</td></tr>
+</table>
+
+<!-- ============================================================ 8 -->
+<h1 id="monitoreo">8. Monitoreo, soporte e indicadores</h1>
+<h2>8.1 Niveles de soporte</h2>
+<table>
+  <thead><tr><th style="width:15%">Nivel</th><th style="width:26%">Quién</th><th>Atiende</th></tr></thead>
+  <tr><td>Nivel 1</td><td>N1, el administrador del SGR en la municipalidad</td><td>Consultas de uso, contraseñas (el usuario puede usar «¿Olvidó su contraseña?»), cuentas bloqueadas, altas y bajas. Registra y deriva lo demás.</td></tr>
+  <tr><td>Nivel 2</td><td>RT, el responsable técnico</td><td>Fallas del sistema, datos inconsistentes, rendimiento, seguridad y despliegues.</td></tr>
+  <tr><td>Nivel 3</td><td>Proveedores</td><td>Soporte de AWS (infraestructura) y avisos de seguridad de Django, PostgreSQL y Ubuntu.</td></tr>
+</table>
+<h2>8.2 Indicadores de la mantención (KPI)</h2>
+<table>
+  <thead><tr><th style="width:30%">Indicador</th><th style="width:20%">Meta</th><th>Fuente</th><th style="width:14%">Medición</th></tr></thead>
+  <tr><td>Disponibilidad en horario hábil</td><td>≥ 99,5 %</td><td>Monitor externo</td><td>Mensual</td></tr>
+  <tr><td>Tiempo de respuesta p95</td><td>&lt; 1,5 s (dashboard &lt; 2 s)</td><td>Prueba de carga y registros de Nginx</td><td>Trimestral</td></tr>
+  <tr><td>Respaldos exitosos</td><td>100 %</td><td><code>respaldo.log</code> y S3</td><td>Semanal</td></tr>
+  <tr><td>Pruebas de restauración exitosas y dentro del RTO</td><td>12 de 12 en el año</td><td>Bitácora F-02</td><td>Mensual</td></tr>
+  <tr><td>Incidentes resueltos dentro del SLA</td><td>≥ 90 %</td><td>GitHub Issues</td><td>Mensual</td></tr>
+  <tr><td>Tiempo medio de resolución de P1</td><td>≤ 4 horas</td><td>GitHub Issues</td><td>Mensual</td></tr>
+  <tr><td>Vulnerabilidades fuera de plazo (sección 9)</td><td>0</td><td><code>pip-audit</code>, Dependabot, ZAP</td><td>Semanal</td></tr>
+  <tr><td>Defectos reabiertos</td><td>≤ 5 %</td><td>GitHub Issues</td><td>Trimestral</td></tr>
+  <tr><td>Correcciones con prueba de regresión</td><td>100 %</td><td>Revisión de pull requests</td><td>Por cambio</td></tr>
+  <tr><td>Satisfacción de usuarios</td><td>≥ 4,0 de 5</td><td>Encuesta</td><td>Semestral</td></tr>
+  <tr><td>Costo de AWS frente al presupuesto</td><td>Desviación ≤ 10 %</td><td>AWS Billing (alerta de presupuesto)</td><td>Mensual</td></tr>
+</table>
+<h2>8.3 Reporte mensual de mantención</h2>
+<p>El primer miércoles de cada mes, el RT entrega al DF un reporte de una página con el siguiente contenido:</p>
+<ul>
+  <li>Los indicadores de la tabla anterior.</li>
+  <li>Los incidentes del mes, con su prioridad y causa.</li>
+  <li>Los cambios desplegados.</li>
+  <li>El resultado de la prueba de restauración.</li>
+  <li>Las vulnerabilidades atendidas.</li>
+  <li>Los costos.</li>
+  <li>Los riesgos nuevos.</li>
+  <li>El plan del mes siguiente.</li>
+</ul>
+<p>El reporte se archiva junto a este plan.</p>
+
+<!-- ============================================================ 9 -->
+<h1 id="seguridad" class="sin-salto" style="margin-top:10mm">9. Seguridad y protección de datos en la mantención</h1>
+<h2>9.1 Gestión de vulnerabilidades</h2>
+<p>Fuentes de información:</p>
+<ul>
+  <li>Lista de anuncios de seguridad de Django.</li>
+  <li>Avisos de seguridad de Ubuntu (USN) y de PostgreSQL.</li>
+  <li>Dependabot y <code>pip-audit</code> (semanal).</li>
+  <li>Escaneo OWASP ZAP (trimestral).</li>
+</ul>
+<p>Plazos máximos de corrección según la severidad (CVSS):</p>
+<table>
+  <thead><tr><th>Severidad (CVSS)</th><th>Plazo máximo de corrección en producción</th></tr></thead>
+  <tr><td>Crítica (9,0–10)</td><td>72 horas. Se trata como P1 y puede desplegarse fuera de la ventana.</td></tr>
+  <tr><td>Alta (7,0–8,9)</td><td>7 días corridos.</td></tr>
+  <tr><td>Media (4,0–6,9)</td><td>30 días corridos (dentro del ciclo mensual).</td></tr>
+  <tr><td>Baja (&lt; 4,0)</td><td>Próxima versión planificada.</td></tr>
+</table>
+<div class="nota"><strong>Ejemplo real:</strong> en la auditoría del 04-12-2026, <code>pip-audit</code> informó 76 avisos en Pillow 11.3.0, la librería que valida las imágenes de evidencia. Se actualizó a la 13.0.0, se ejecutaron las 76 pruebas (todas aprobadas) y la auditoría quedó en «No known vulnerabilities found». Este es el ciclo que el plan repite cada semana.</div>
+<h2>9.2 Accesos y secretos</h2>
+<ul>
+  <li><strong>SSH:</strong> solo con llave, sin contraseña ni usuario root, y desde la IP de administración.</li>
+  <li><strong>AWS:</strong> MFA obligatorio y usuarios IAM con mínimo privilegio. La EC2 accede a S3 mediante un rol, sin llaves guardadas en el servidor.</li>
+  <li><strong>Secretos:</strong> la clave secreta y la contraseña de la base viven solo en <code>/opt/sgr/.env</code> (permisos 600, dueño <code>sgr</code>) y nunca en el repositorio. Se rotan cada año, o de inmediato si se sospecha exposición (RB-08).</li>
+  <li><strong>Cuentas del SGR:</strong> la baja se procesa el mismo día del aviso de desvinculación. Las cuentas inactivas se revisan cada mes y los roles privilegiados cada trimestre.</li>
+</ul>
+<h2>9.3 Protección de datos personales (Ley 21.719)</h2>
+<ul>
+  <li><strong>Minimización:</strong> de los vecinos solo se guardan el nombre, el RUT y el teléfono necesarios para la gestión.</li>
+  <li><strong>Ambientes de prueba:</strong> no se usan datos reales en desarrollo. Ningún dato real sale de producción sin anonimizar.</li>
+  <li><strong>Derechos de los titulares:</strong> las solicitudes se atienden mediante el procedimiento definido en la mantención adaptativa (v1.1), dentro de los plazos legales.</li>
+  <li><strong>Brechas:</strong> RB-05 incluye la evaluación del riesgo, la notificación a la Agencia de Protección de Datos Personales y, cuando corresponda, a los titulares. También incluye el reporte al CSIRT Nacional que exige la Ley 21.663 (alerta temprana dentro de 3 horas, si aplica).</li>
+</ul>
+
+<!-- ============================================================ 10 -->
+<h1 id="cronograma">10. Cronograma anual 2027</h1>
+<p>El calendario supone que el SGR entra en producción en enero de 2027; si la fecha cambia, el calendario se desplaza. Las versiones se ubican a mitad de cada trimestre, lejos de los cierres de período.</p>
+<p style="font-size:9pt">Leyenda:<span class="muestra" style="background:#257de0"></span>actividad programada<span class="muestra" style="background:#0e3d7e"></span>entrega de versión (◆)<span class="muestra" style="background:repeating-linear-gradient(45deg,#d8dbe0 0 2px,#fff 2px 5px)"></span>congelamiento de cambios por cierre de período (cubre los últimos 5 días hábiles del trimestre y la primera semana del siguiente, por eso se marcan dos meses por cierre)</p>
+<table class="gantt">
+  <thead><tr><th>Actividad</th><th>E</th><th>F</th><th>M</th><th>A</th><th>M</th><th>J</th><th>J</th><th>A</th><th>S</th><th>O</th><th>N</th><th>D</th></tr></thead>
+  <tr class="grupo"><td colspan="13">Calendario del cliente</td></tr>
+  <tr><td>Cierre de período (congelamiento)</td><td class="z"></td><td></td><td class="z"></td><td class="z"></td><td></td><td class="z"></td><td class="z"></td><td></td><td class="z"></td><td class="z"></td><td></td><td class="z"></td></tr>
+  <tr class="grupo"><td colspan="13">Preventiva</td></tr>
+  <tr><td>Respaldo diario, parches, monitoreo y auditoría semanal</td><td class="x"></td><td class="x"></td><td class="x"></td><td class="x"></td><td class="x"></td><td class="x"></td><td class="x"></td><td class="x"></td><td class="x"></td><td class="x"></td><td class="x"></td><td class="x"></td></tr>
+  <tr><td>Prueba de restauración y reporte mensual</td><td class="x"></td><td class="x"></td><td class="x"></td><td class="x"></td><td class="x"></td><td class="x"></td><td class="x"></td><td class="x"></td><td class="x"></td><td class="x"></td><td class="x"></td><td class="x"></td></tr>
+  <tr><td>Escaneo ZAP, prueba de carga y revisión de accesos</td><td></td><td class="x"></td><td></td><td></td><td class="x"></td><td></td><td></td><td class="x"></td><td></td><td></td><td class="x"></td><td></td></tr>
+  <tr><td>Simulacro de desastre y revisión de accesibilidad</td><td></td><td></td><td></td><td class="x"></td><td></td><td></td><td></td><td></td><td></td><td class="x"></td><td></td><td></td></tr>
+  <tr><td>Revisión de seguridad externa</td><td></td><td></td><td></td><td></td><td></td><td></td><td></td><td class="x"></td><td></td><td></td><td></td><td></td></tr>
+  <tr class="grupo"><td colspan="13">Adaptativa</td></tr>
+  <tr><td>Adecuación a la Ley 21.719 y RB-05 con la Ley 21.663</td><td class="x"></td><td class="h">◆</td><td></td><td></td><td></td><td></td><td></td><td></td><td></td><td></td><td></td><td></td></tr>
+  <tr><td>Migración a Django 6.2 LTS</td><td></td><td></td><td></td><td></td><td></td><td class="x"></td><td class="x"></td><td class="h">◆</td><td></td><td></td><td></td><td></td></tr>
+  <tr><td>Migración a PostgreSQL 18 (RDS azul/verde)</td><td></td><td></td><td></td><td></td><td></td><td></td><td></td><td></td><td></td><td class="x"></td><td class="h">◆</td><td></td></tr>
+  <tr class="grupo"><td colspan="13">Perfectiva (versiones)</td></tr>
+  <tr><td>v1.1: feriados, caché de indicadores, correo de vencimientos</td><td class="x"></td><td class="h">◆</td><td></td><td></td><td></td><td></td><td></td><td></td><td></td><td></td><td></td><td></td></tr>
+  <tr><td>v1.2: segundo factor (TOTP) e informe PDF de cierre</td><td></td><td></td><td></td><td class="x"></td><td class="h">◆</td><td></td><td></td><td></td><td></td><td></td><td></td><td></td></tr>
+  <tr><td>v1.3: borradores sin conexión en la app</td><td></td><td></td><td></td><td></td><td></td><td></td><td class="x"></td><td class="h">◆</td><td></td><td></td><td></td><td></td></tr>
+  <tr><td>v2.0: comparativo entre períodos</td><td></td><td></td><td></td><td></td><td></td><td></td><td></td><td></td><td></td><td class="x"></td><td class="h">◆</td><td></td></tr>
+  <tr class="grupo"><td colspan="13">Gestión</td></tr>
+  <tr><td>Capacitación (inicio y refuerzo) y encuesta de satisfacción</td><td class="x"></td><td></td><td></td><td></td><td></td><td class="x"></td><td class="x"></td><td></td><td></td><td></td><td></td><td class="x"></td></tr>
+  <tr><td>Revisión del plan con el dueño funcional</td><td></td><td></td><td class="x"></td><td></td><td></td><td class="x"></td><td></td><td></td><td class="x"></td><td></td><td></td><td class="x"></td></tr>
+</table>
+
+<!-- ============================================================ 11 -->
+<h1 id="riesgos" class="sin-salto" style="margin-top:10mm">11. Riesgos de la mantención</h1>
+<table>
+  <thead><tr><th style="width:27%">Riesgo</th><th style="width:10%">Prob.</th><th style="width:10%">Impacto</th><th>Mitigación preventiva</th><th style="width:18%">Plan de contingencia</th></tr></thead>
+  <tr><td>Vulnerabilidad crítica en una dependencia</td><td>Media</td><td>Alto</td><td>Auditoría semanal, Dependabot y plazos por CVSS. Versiones fijadas y SRI en la CDN.</td><td>Parche en 72 horas (RB-01). Si no hay parche, mitigación en Nginx.</td></tr>
+  <tr><td>Pérdida o corrupción de datos</td><td>Baja</td><td>Alto</td><td>Respaldos en tres capas, pruebas de restauración mensuales, registros aprobados inmutables y auditoría.</td><td>RB-03 con recuperación a un punto en el tiempo.</td></tr>
+  <tr><td>Caída del servidor o de la zona de AWS</td><td>Baja</td><td>Alto</td><td>Alarmas, monitor externo y servidor reproducible (Manual de Instalación y Docker).</td><td>Reconstrucción en otra zona en menos de 4 horas. Planilla F-04.</td></tr>
+  <tr><td>Concentración del conocimiento técnico</td><td>Media</td><td>Medio</td><td>Manuales, runbooks con scripts, 76 pruebas automatizadas, README y CHANGELOG. Todo cambio queda documentado en el repositorio.</td><td>Traspaso guiado con este plan y el Manual de Instalación.</td></tr>
+  <tr><td>Crecimiento de las evidencias y la base</td><td>Media</td><td>Medio</td><td>Límite de 5 MB por archivo, revisión mensual de capacidad y alarma de almacenamiento.</td><td>Ampliar el disco o RDS sin detener el servicio. Mover evidencias antiguas a S3.</td></tr>
+  <tr><td>Cambio normativo o de reglas del cliente</td><td>Alta</td><td>Medio</td><td>Revisión trimestral del entorno. Las reglas son parámetros configurables.</td><td>Versión adaptativa priorizada por el DF.</td></tr>
+  <tr><td>Despliegue defectuoso</td><td>Media</td><td>Medio</td><td>Integración continua, ambiente de pruebas, aceptación por usuarios, ventana y congelamiento.</td><td>Reversión automática del script y RB-03.</td></tr>
+  <tr><td>Rotación de usuarios municipales</td><td>Alta</td><td>Bajo</td><td>Manual de Usuario por perfil, capacitación semestral y usuarios clave por delegación.</td><td>Sesión de inducción a pedido.</td></tr>
+  <tr><td>Aumento de costos de AWS</td><td>Baja</td><td>Bajo</td><td>Alerta de presupuesto, instancias reservadas y apagado del ambiente de pruebas.</td><td>Reducir el tamaño de las instancias.</td></tr>
+</table>
+
+<!-- ============================================================ 12 -->
+<h1 id="runbooks">12. Procedimientos operativos (runbooks)</h1>
+<h3>RB-01 · Desplegar una nueva versión</h3>
+<pre># En el equipo de desarrollo (con la integración continua en verde y la etiqueta creada)
+git tag v1.1.0 &amp;&amp; git archive --format=tar.gz -o sgr-1.1.0.tar.gz v1.1.0
+scp sgr-1.1.0.tar.gz admin@servidor:/tmp/
+# En el servidor (miércoles, 19:00; nunca un lunes ni en congelamiento)
+sudo bash /opt/sgr/deploy/desplegar.sh /tmp/sgr-1.1.0.tar.gz
+sudo journalctl -u sgr -f          # vigilar errores durante 30 minutos</pre>
+<h3>RB-02 · Respaldo diario (automático)</h3>
+<pre># /etc/cron.d/sgr  (el usuario sgr escribe en /var/respaldos/sgr y /var/log/sgr)
+0 2 * * * sgr /opt/sgr/deploy/respaldo.sh &gt;&gt; /var/log/sgr/respaldo.log 2&gt;&amp;1
+# Verificación semanal: la última línea debe decir «respaldo OK» con la fecha del día
+tail -n 3 /var/log/sgr/respaldo.log &amp;&amp; aws s3 ls s3://&lt;bucket-respaldos&gt;/ | tail -n 4</pre>
+<h3>RB-03 · Restaurar un respaldo (prueba mensual o desastre)</h3>
+<pre>sudo bash /opt/sgr/deploy/restaurar.sh /var/respaldos/sgr/bd_AAAA-MM-DD_HHMM.sql.gz \
+                                       /var/respaldos/sgr/evidencias_AAAA-MM-DD_HHMM.tar.gz
+# Verificar: ingreso, dashboard, un compromiso con evidencia y la auditoría.
+# Registrar en F-02 la duración total (RTO medido) y el resultado.</pre>
+<h3>RB-04 · El SGR no responde</h3>
+<ol>
+  <li>Revisar el estado del servicio con <code>systemctl status sgr nginx</code> y los registros con <code>journalctl -u sgr -n 100</code>.</li>
+  <li>Revisar el espacio en disco (<code>df -h</code>) y la memoria (<code>free -m</code>). Si el disco está lleno, liberar registros y respaldos locales antiguos (ya existen en S3).</li>
+  <li>Revisar el estado de RDS en la consola: disponible, almacenamiento y conexiones. Probar la conexión con <code>psql "$DATABASE_URL" -c "select 1"</code> como usuario <code>sgr</code>.</li>
+  <li>Validar Nginx con <code>nginx -t</code> y el vencimiento del certificado con <code>certbot certificates</code>.</li>
+  <li>Reiniciar con <code>systemctl restart sgr</code>. Si persiste más de 1 hora, activar la planilla F-04 y avisar a los usuarios.</li>
+  <li>Registrar el incidente como P1 y hacer el análisis posterior.</li>
+</ol>
+<h3>RB-05 · Incidente de seguridad o brecha de datos</h3>
+<ol>
+  <li><strong>Contener:</strong> desactivar las cuentas comprometidas, rotar los secretos (RB-08) y, si es necesario, bloquear el acceso en Nginx o en el grupo de seguridad.</li>
+  <li><strong>Preservar la evidencia:</strong> exportar la auditoría, los registros y una instantánea de RDS antes de cualquier cambio.</li>
+  <li><strong>Evaluar:</strong> qué datos y titulares se vieron afectados, desde cuándo y por qué vía.</li>
+  <li><strong>Notificar</strong> (lo conduce SI): a la Agencia de Protección de Datos Personales y a los titulares, cuando corresponda (Ley 21.719), y al CSIRT Nacional, si aplica (Ley 21.663).</li>
+  <li><strong>Erradicar y recuperar:</strong> corregir la causa, desplegar (RB-01) y restaurar si hubo alteración (RB-03).</li>
+  <li><strong>Aprender:</strong> hacer el análisis posterior, agregar una prueba de seguridad y actualizar este plan.</li>
+</ol>
+<h3>RB-06 · Apertura y cierre de período (trimestral)</h3>
+<ol>
+  <li>Diez días hábiles antes del inicio, el DF crea el período siguiente (tope, umbral y valores) y asigna las metas: el estado de asignación debe quedar en 100 % para todos los funcionarios.</li>
+  <li>En la última semana, los delegados dejan en cero las validaciones pendientes y el RT verifica los compromisos vencidos sin gestión.</li>
+  <li>Al cerrar, el DF exporta a CSV las actividades y el Tubo, y marca el período como cerrado (desde ese momento no admite cambios).</li>
+  <li>Durante todo el proceso rige el congelamiento de cambios.</li>
+</ol>
+<h3>RB-07 · Alta y baja de funcionarios</h3>
+<p><strong>Alta:</strong> N1 crea la cuenta (RUT, delegación y cargo) y entrega la contraseña temporal por un canal seguro. El sistema obliga a cambiarla en el primer ingreso. Después, el DF asigna las metas del período.</p>
+<p><strong>Baja:</strong> N1 desactiva la cuenta el mismo día del aviso, sin borrarla, para conservar la trazabilidad. Antes, el delegado reasigna los compromisos abiertos de esa persona.</p>
+<h3>RB-08 · Rotación de secretos</h3>
+<p><strong>Clave secreta de Django:</strong></p>
+<ol>
+  <li>Generar una clave nueva con <code>python -c "from django.core.management.utils import get_random_secret_key as g; print(g())"</code>.</li>
+  <li>Reemplazarla en <code>.env</code>.</li>
+  <li>Reiniciar el servicio. Las sesiones activas y los enlaces de recuperación vigentes se invalidan; avisar a los usuarios.</li>
+</ol>
+<p><strong>Contraseña de la base de datos:</strong></p>
+<ol>
+  <li>Cambiarla en RDS.</li>
+  <li>Actualizar <code>DATABASE_URL</code> en <code>.env</code>.</li>
+  <li>Reiniciar el servicio.</li>
+  <li>Verificar con una prueba de humo.</li>
+</ol>
+
+<!-- ============================================================ 13 -->
+<h1 id="formularios" class="sin-salto" style="margin-top:10mm">13. Formularios y bitácora</h1>
+<table>
+  <thead><tr><th style="width:24%">Formulario</th><th>Campos</th></tr></thead>
+  <tr><td><strong>F-01</strong> Reporte de incidente o solicitud de cambio (plantilla de GitHub Issues)</td><td>
+    <ul>
+      <li>Tipo: incidente o mejora.</li>
+      <li>Datos del caso: fecha y hora, perfil del usuario, delegación, pantalla o URL, pasos para reproducir, resultado esperado y obtenido, y captura sin datos personales.</li>
+      <li>Clasificación: prioridad propuesta (P1 a P4) y tipo de mantención.</li>
+      <li>Resolución: responsable, causa raíz, solución, versión y fecha de cierre.</li>
+    </ul></td></tr>
+  <tr><td><strong>F-02</strong> Bitácora de respaldo y restauración</td><td>Fecha, archivo usado, ambiente, hora de inicio y término (RTO medido), verificaciones realizadas (ingreso, dashboard, evidencia, auditoría), resultado y observaciones.</td></tr>
+  <tr><td><strong>F-03</strong> Reporte mensual de mantención</td><td>Período, indicadores (sección 8.2), incidentes y su causa, cambios desplegados, vulnerabilidades atendidas, costos, riesgos nuevos y plan del mes siguiente.</td></tr>
+  <tr><td><strong>F-04</strong> Planilla de contingencia</td><td>Una fila por gestión, con las mismas columnas del formulario de actividad: fecha, funcionario, ítem, actividad, acción, nombre y teléfono del contacto, y compromiso. Se ingresa al SGR al restablecerse el servicio.</td></tr>
+  <tr><td><strong>Notas de versión</strong> (<code>CHANGELOG.md</code>)</td><td>Versión, fecha, novedades para el usuario, correcciones, cambios de seguridad y acciones requeridas (por ejemplo, «volver a iniciar sesión»).</td></tr>
+</table>
+<div class="nota" style="margin-top:6mm"><strong>Revisión del plan:</strong> este plan se revisa cada trimestre con el dueño funcional y se actualiza completo cada año. También se actualiza ante un incidente P1, un cambio normativo o un cambio de infraestructura.</div>
+</body>
+</html>

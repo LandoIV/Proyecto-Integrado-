@@ -1,0 +1,56 @@
+{% extends "movil/base_movil.html" %}{% load sgr %}
+{% block titulo %}{{ c.codigo }}{% endblock %}
+{% block volver %}<a href="{% url 'movil:tubo' %}" class="text-white fs-4" aria-label="Volver al Tubo"><i class="bi bi-chevron-left"></i></a>{% endblock %}
+{% block encabezado %}<span class="codigo">{{ c.codigo }}</span>{% endblock %}
+{% block contenido %}
+<div class="mb-2"><span class="badge text-bg-{{ c.estado|clase_estado }}">{{ c.get_estado_display }}</span>
+  {% if c.vencido %}<span class="badge text-bg-danger">Vencido</span>{% elif c.por_vencer %}<span class="badge text-bg-warning">Por vencer</span>{% endif %}
+  {% if not c.editable %}<span class="badge text-bg-dark"><i class="bi bi-lock"></i> Aprobado</span>{% endif %}</div>
+<h2 class="h5">{{ c.descripcion }}</h2>
+<ul class="list-unstyled small mb-3">
+  <li><i class="bi bi-person"></i> {{ c.solicitante_nombre }}{% if c.solicitante_telefono %} · <a href="tel:{{ c.solicitante_telefono }}">{{ c.solicitante_telefono }}</a>{% endif %}</li>
+  {% if c.territorio %}<li><i class="bi bi-geo-alt"></i> {{ c.territorio }}</li>{% endif %}
+  <li><i class="bi bi-calendar-event"></i> Comprometido para el {{ c.fecha_compromiso|date:"l d-m-Y" }}</li>
+  <li><i class="bi bi-person-badge"></i> Responsable: {{ c.responsable.get_full_name }}</li>
+  {% if c.area_apoyo %}<li><i class="bi bi-people"></i> Apoyo: {{ c.area_apoyo }}</li>{% endif %}
+</ul>
+{% if c.observaciones %}<div class="small bg-light rounded p-2 mb-3" style="white-space:pre-line">{{ c.observaciones }}</div>{% endif %}
+
+{% if puede_modificar %}
+<div class="card mb-3"><div class="card-body">
+  <h3 class="h6">Actualizar estado</h3>
+  <form method="post" action="{% url 'gestion:compromiso_estado' c.pk %}">{% csrf_token %}
+    <input type="hidden" name="volver" value="{{ request.path }}">{{ estado_form.version }}
+    <div class="btn-group w-100 mb-2 flex-wrap" role="group" aria-label="Estado">
+      {% for v, t in estado_form.fields.estado.choices %}
+      <input type="radio" class="btn-check" name="estado" id="est-{{ v }}" value="{{ v }}" {% if c.estado == v %}checked{% endif %}>
+      <label class="btn btn-outline-primary btn-sm" for="est-{{ v }}">{{ t }}</label>{% endfor %}
+    </div>
+    <input class="form-control mb-2" name="observacion" maxlength="250" placeholder="¿Qué se hizo? (opcional)" aria-label="Observación">
+    <button class="btn btn-primary w-100">Guardar estado</button>
+  </form>
+</div></div>
+<div class="card mb-3"><div class="card-body">
+  <h3 class="h6">Adjuntar evidencia</h3>
+  <form method="post" enctype="multipart/form-data" action="{% url 'gestion:evidencia_subir' 'compromiso' c.pk %}">{% csrf_token %}
+    <input type="hidden" name="volver" value="{{ request.path }}">
+    <label class="form-label small fw-semibold" for="foto"><i class="bi bi-camera"></i> Tomar foto o elegir archivo (JPG, PNG o PDF, máx. 5 MB)</label>
+    <input class="form-control mb-2" type="file" id="foto" name="archivo" accept="image/*,.pdf" capture="environment" required>
+    <input class="form-control mb-2" name="descripcion" maxlength="150" placeholder="Descripción de la evidencia" aria-label="Descripción">
+    <button class="btn btn-primary w-100"><i class="bi bi-upload"></i> Subir evidencia</button>
+  </form>
+</div></div>
+{% endif %}
+<h3 class="h6 text-muted text-uppercase">Evidencias ({{ c.evidencias.count }})</h3>
+<div class="d-flex flex-wrap gap-2 mb-3">
+  {% for ev in c.evidencias.all %}
+  <a href="{% url 'gestion:evidencia_ver' ev.pk %}" target="_blank" rel="noopener">
+    {% if ev.es_imagen %}<img class="miniatura" src="{% url 'gestion:evidencia_ver' ev.pk %}" alt="{{ ev.descripcion|default:'Evidencia' }}" loading="lazy">
+    {% else %}<div class="miniatura d-flex align-items-center justify-content-center bg-light"><i class="bi bi-file-earmark-pdf fs-2 text-danger"></i></div>{% endif %}</a>
+  {% empty %}<p class="small text-muted">Sin evidencias.</p>{% endfor %}
+</div>
+<h3 class="h6 text-muted text-uppercase">Historial</h3>
+<ul class="list-unstyled small">{% for h in c.historial.all %}
+  <li class="border-start border-2 ps-2 mb-2"><strong>{{ h.estado_nuevo|etiqueta_estado }}</strong> · {{ h.fecha|date:"d-m H:i" }}<div class="text-muted">{{ h.usuario.get_full_name }}{% if h.observacion %} · {{ h.observacion }}{% endif %}</div></li>
+{% endfor %}</ul>
+{% endblock %}

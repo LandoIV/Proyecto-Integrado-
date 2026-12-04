@@ -1,0 +1,20 @@
+{% extends "base.html" %}
+{% block titulo %}Ingresar{% endblock %}
+{% block contenido %}
+<div class="row justify-content-center mt-4">
+  <div class="col-12 col-sm-9 col-md-6 col-lg-4">
+    <div class="text-center mb-4">
+      <div class="display-6 fw-bold text-primary">SGR</div>
+      <div class="subtitulo">Sistema de Gestión de Resultados · Delegaciones Municipales</div>
+    </div>
+    <div class="card"><div class="card-body p-4">
+      <h1 class="h5 mb-3">Ingresar</h1>
+      <form method="post" novalidate>{% csrf_token %}
+        {% include "includes/form.html" %}
+        <button class="btn btn-primary w-100 btn-grande">Ingresar</button>
+      </form>
+      <div class="text-center mt-3"><a href="{% url 'core:recuperar' %}">¿Olvidó su contraseña?</a></div>
+    </div></div>
+  </div>
+</div>
+{% endblock %}

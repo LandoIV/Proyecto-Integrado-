@@ -1,0 +1,77 @@
+{% extends "base.html" %}{% load sgr static %}
+{% block titulo %}Dashboard{% endblock %}
+{% block contenido %}
+<div class="d-flex flex-wrap justify-content-between align-items-center gap-2 mb-3">
+  <div><h1 class="titulo-pagina">Dashboard de resultados{% if delegacion_actual %} · {{ delegacion_actual }}{% elif user.ve_todas_las_delegaciones %} · Todas las delegaciones{% endif %}</h1>
+    <div class="subtitulo">{% if periodo %}{{ periodo.nombre }} · corte al {{ hoy|date:"d-m-Y" }} · {{ periodo.dias_totales }} días hábiles{% endif %}</div></div>
+</div>
+<form class="row g-2 mb-3" method="get">
+  <div class="col-md-3"><select class="form-select" name="periodo" data-autoenvio aria-label="Período">
+    {% for p in periodos %}<option value="{{ p.pk }}" {% if p.pk == periodo.pk %}selected{% endif %}>{{ p.nombre }}</option>{% endfor %}</select></div>
+  {% if delegaciones %}<div class="col-md-3"><select class="form-select" name="delegacion" data-autoenvio aria-label="Delegación"><option value="">Todas las delegaciones</option>
+    {% for d in delegaciones %}<option value="{{ d.pk }}" {% if delegacion_actual.pk == d.pk %}selected{% endif %}>{{ d }}</option>{% endfor %}</select></div>{% endif %}
+  <div class="col-md-3"><select class="form-select" name="funcionario" data-autoenvio aria-label="Funcionario"><option value="">Todos los funcionarios</option>
+    {% for f in funcionarios %}<option value="{{ f.pk }}" {% if request.GET.funcionario == f.pk|stringformat:'s' %}selected{% endif %}>{{ f.get_full_name }}</option>{% endfor %}</select></div>
+</form>
+{% if not periodo %}<div class="alert alert-info">No hay un período de medición configurado.</div>
+{% elif not datos.resumenes %}<div class="alert alert-info">No hay funcionarios activos en este ámbito.</div>
+{% else %}
+<div class="row g-3 mb-3">
+  <div class="col-md-6 col-xl-3"><div class="card h-100"><div class="card-body">
+    <div class="kpi-label">Cumplimiento promedio</div><div class="cifra-heroe my-1">{{ datos.promedio_total|pct }}</div>
+    <div class="small text-muted">Esperado a la fecha: <strong>{{ datos.esperado|pct }}</strong> · mínimo {{ periodo.cumplimiento_minimo|pct:0 }}</div></div></div></div>
+  <div class="col-md-6 col-xl-3"><div class="card h-100"><div class="card-body"><div class="kpi-label mb-2">Semáforo de funcionarios</div>
+    <div class="d-flex flex-column gap-1">
+      <span class="estado-chip verde"><i class="bi {{ 'verde'|icono_semaforo }}" aria-hidden="true"></i>En meta <strong class="ms-1">{{ datos.semaforos.verde }}</strong></span>
+      <span class="estado-chip ambar"><i class="bi {{ 'ambar'|icono_semaforo }}" aria-hidden="true"></i>En riesgo <strong class="ms-1">{{ datos.semaforos.ambar }}</strong></span>
+      <span class="estado-chip rojo"><i class="bi {{ 'rojo'|icono_semaforo }}" aria-hidden="true"></i>Bajo lo esperado <strong class="ms-1">{{ datos.semaforos.rojo }}</strong></span>
+    </div></div></div></div>
+  <div class="col-6 col-xl-3"><a class="text-decoration-none" href="{% url 'gestion:tubo' %}{% if delegacion_actual %}?delegacion={{ delegacion_actual.pk }}{% endif %}"><div class="card h-100"><div class="card-body">
+    <div class="kpi-label">Compromisos en el Tubo</div><div class="kpi text-body">{{ tubo.total }}</div>
+    <div class="small {% if tubo.vencidos %}text-danger fw-semibold{% else %}text-muted{% endif %}">{% if tubo.vencidos %}<i class="bi bi-exclamation-circle" aria-hidden="true"></i> {% endif %}{{ tubo.vencidos }} vencido(s)</div></div></div></a></div>
+  <div class="col-6 col-xl-3"><a class="text-decoration-none" href="{% url 'gestion:validaciones' %}"><div class="card h-100"><div class="card-body">
+    <div class="kpi-label">Actividades por validar</div><div class="kpi text-body">{{ validaciones_pendientes }}</div><div class="small text-muted">Ir a la bandeja <i class="bi bi-arrow-right"></i></div></div></div></a></div>
+</div>
+<div class="row g-3 mb-3">
+  <div class="col-xl-8"><div class="card h-100"><div class="card-header d-flex flex-wrap justify-content-between gap-2"><span>Cumplimiento total por funcionario</span>
+    <span class="leyenda">
+      <span><span class="muestra" style="background:var(--st-bueno)"></span>En meta</span><span><span class="muestra" style="background:var(--st-alerta)"></span>En riesgo</span><span><span class="muestra" style="background:var(--st-critico)"></span>Bajo lo esperado</span>
+      <span><span class="linea"></span>Esperado hoy {{ grafico.esperado|floatformat:"-1" }} %</span><span><span class="linea punteada"></span>Mínimo {{ grafico.minimo|floatformat:0 }} %</span></span></div>
+    <div class="card-body"><div class="contenedor-grafico" style="height:300px"><canvas id="grafico-funcionarios" role="img" aria-label="Barras de cumplimiento por funcionario; el detalle está en la tabla inferior"></canvas></div></div></div></div>
+  <div class="col-xl-4 d-flex flex-column gap-3">
+    <div class="card"><div class="card-header">Tubo por estado</div><div class="card-body">
+      {% if tubo.total %}
+      <div class="barra-segmentada mb-2" role="img" aria-label="{% for e, n in tubo.estados %}{{ e }} {{ n }}; {% endfor %}">
+        {% for e, n in tubo.estados %}{% if n %}<span style="width: {{ n|ancho:tubo.total }}%; background: var(--ord-{{ forloop.counter }})" title="{{ e }}: {{ n }}"></span>{% endif %}{% endfor %}</div>
+      <div class="leyenda">{% for e, n in tubo.estados %}<span><span class="muestra" style="background: var(--ord-{{ forloop.counter }})"></span>{{ e }} <strong class="text-body">{{ n }}</strong></span>{% endfor %}</div>
+      {% else %}<p class="small text-muted mb-0">Sin compromisos registrados.</p>{% endif %}
+    </div></div>
+    <div class="card flex-grow-1"><div class="card-header">Actividades aprobadas por semana</div><div class="card-body">
+      {% if grafico.semanas %}<div class="contenedor-grafico" style="height:180px"><canvas id="grafico-tendencia" role="img" aria-label="Línea de actividades aprobadas por semana"></canvas></div>
+      {% else %}<p class="small text-muted mb-0">Aún no hay actividades aprobadas en el período.</p>{% endif %}
+    </div></div>
+  </div>
+</div>
+<div class="card"><div class="card-header">Detalle por funcionario</div><div class="table-responsive"><table class="table table-hover mb-0">
+  <thead><tr><th>Funcionario</th><th>Delegación</th><th style="min-width:200px">Cumplimiento</th><th>Esperado</th><th>Estado</th><th class="text-center">Compromisos</th><th class="text-center">Vencidos</th><th>Último ingreso</th></tr></thead>
+  <tbody>{% for x in datos.resumenes %}
+  <tr>
+    <td><a href="{% url 'panel:funcionario' x.funcionario.pk %}?periodo={{ periodo.pk }}">{{ x.funcionario.get_full_name }}</a><div class="small text-muted">{{ x.funcionario.cargo|default:"" }}</div></td>
+    <td class="small">{{ x.funcionario.delegacion }}</td>
+    <td><div class="d-flex align-items-center gap-2"><div class="medidor flex-grow-1"><div class="relleno {{ x.semaforo }}" style="width: {{ x.total|ancho:periodo.tope_cumplimiento }}%"></div>
+      <div class="marca esperado" style="left: {{ x.esperado|ancho:periodo.tope_cumplimiento }}%"></div></div><strong class="small text-nowrap">{{ x.total|pct }}</strong></div>
+      {% if not x.items %}<div class="small text-warning-emphasis">Sin metas asignadas</div>{% endif %}</td>
+    <td class="small">{{ x.esperado|pct }}{% if x.dias_ausencia %}<div class="text-muted">{{ x.dias_ausencia }} día(s) ausente</div>{% endif %}</td>
+    <td><span class="estado-chip {{ x.semaforo }}"><i class="bi {{ x.semaforo|icono_semaforo }}" aria-hidden="true"></i>{{ x.semaforo|texto_semaforo }}</span></td>
+    <td class="text-center">{{ x.compromisos.total }}</td>
+    <td class="text-center {% if x.compromisos.vencidos %}text-danger fw-semibold{% endif %}">{{ x.compromisos.vencidos }}</td>
+    <td class="small">{% if x.ultimo_ingreso %}{{ x.ultimo_ingreso|date:"d-m-Y" }}<div class="{% if x.dias_sin_ingreso > 5 %}text-danger{% else %}text-muted{% endif %}">{% if x.dias_sin_ingreso == 0 %}hoy{% else %}hace {{ x.dias_sin_ingreso }} día(s){% endif %}</div>{% else %}<span class="text-danger">Sin ingresos</span>{% endif %}</td>
+  </tr>{% endfor %}</tbody>
+</table></div></div>
+{{ grafico|json_script:"datos-grafico" }}
+{% endif %}
+{% endblock %}
+{% block scripts %}
+<script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.4/dist/chart.umd.min.js" integrity="sha384-NrKB+u6Ts6AtkIhwPixiKTzgSKNblyhlk0Sohlgar9UHUBzai/sgnNNWWd291xqt" crossorigin="anonymous"></script>
+<script src="{% static 'js/graficos.js' %}"></script>
+{% endblock %}

@@ -1,0 +1,15 @@
+{% extends "movil/base_movil.html" %}
+{% block titulo %}Tubo{% endblock %}
+{% block encabezado %}Tubo de compromisos{% endblock %}
+{% block contenido %}
+<form method="get" action="{% url 'movil:tubo' %}" data-busqueda-dinamica="#lista-tubo" class="mb-3" role="search">
+  <input class="form-control mb-2" name="q" value="{{ request.GET.q }}" placeholder="Buscar código, RUT o nombre" aria-label="Buscar" autocomplete="off">
+  <div class="d-flex gap-2">
+    <select class="form-select" name="mios" aria-label="Alcance"><option value="1">Mis compromisos</option><option value="0" {% if request.GET.mios == '0' %}selected{% endif %}>Toda la delegación</option></select>
+    <select class="form-select" name="estado" aria-label="Estado"><option value="">Todos</option>
+      {% for v, t in estados %}<option value="{{ v }}" {% if request.GET.estado == v %}selected{% endif %}>{{ t }}</option>{% endfor %}
+      <option value="VENCIDO" {% if request.GET.estado == 'VENCIDO' %}selected{% endif %}>Vencidos</option></select>
+  </div>
+</form>
+<div id="lista-tubo" aria-live="polite">{% include "movil/_tubo_lista.html" %}</div>
+{% endblock %}

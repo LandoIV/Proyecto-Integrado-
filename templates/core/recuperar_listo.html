@@ -1,0 +1,9 @@
+{% extends "base.html" %}
+{% block titulo %}Contraseña actualizada{% endblock %}
+{% block contenido %}
+<div class="row justify-content-center"><div class="col-12 col-md-7 col-lg-5"><div class="card"><div class="card-body p-4">
+  <h1 class="h5">Contraseña actualizada</h1>
+  <p>Ya puede ingresar con su nueva contraseña.</p>
+  <a class="btn btn-primary" href="{% url 'core:login' %}">Ingresar</a>
+</div></div></div></div>
+{% endblock %}

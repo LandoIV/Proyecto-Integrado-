@@ -1,0 +1,7 @@
+.venv
+.env
+db.sqlite3
+evidencias_privadas
+staticfiles
+__pycache__
+pruebas/*.log

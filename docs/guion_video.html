@@ -1,0 +1,77 @@
+<!doctype html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<title>Guion del video de demostración · SGR</title>
+<link rel="stylesheet" href="estilo_doc.css">
+<style>
+  @page { size: A4 landscape; margin: 14mm 14mm 16mm 14mm; }
+  h1 { break-before: auto; }
+  td { font-size: 9pt; }
+  .t { white-space: nowrap; font-weight: 700; color: var(--rojo); }
+  .voz { font-style: italic; }
+</style>
+</head>
+<body>
+<h1 class="sin-salto">Guion del video de demostración del SGR (2 minutos)</h1>
+<p>El video debe durar como máximo 2:00, mostrar el <strong>sistema real en ejecución</strong> y recorrer las 8 funcionalidades de la pauta. Para que sea fluido se graba por perfil: primero el coordinador, luego la funcionaria y al final la app móvil. Cada escena lleva un rótulo con su número (por ejemplo, «1/8 · Metas por período»). Todos los datos son <strong>ficticios</strong> y se generan con <code>cargar_demo</code>.</p>
+
+<div class="caja">
+<p><strong>Preparación (unos 15 minutos antes de grabar)</strong></p>
+<ol style="margin-bottom:0">
+  <li><strong>Datos limpios.</strong> En la carpeta <code>SGR</code>, con el entorno virtual activo, ejecute <code>python manage.py cargar_demo --reiniciar</code>. Este comando borra todo y vuelve a cargar la demostración; solo funciona con <code>DJANGO_DEBUG=1</code>. Luego inicie el servidor con <code>python manage.py runserver</code>.</li>
+  <li><strong>Dos ventanas de navegador</strong> (o dos perfiles), para no grabar ingresos repetidos.
+    <ul>
+      <li>Ventana A: coordinadora Carolina Muñoz, RUT <code>12345678-5</code>.</li>
+      <li>Ventana B: funcionaria Florencia Pizarro, RUT <code>15098765-2</code>.</li>
+    </ul>
+    La contraseña es la definida en <code>DEMO_PASSWORD</code> del archivo <code>.env</code>. En pantalla se ve oculta.</li>
+  <li><strong>App móvil:</strong> elija una de estas dos opciones.
+    <ul>
+      <li>En la ventana B, active la vista de dispositivo (F12 › ícono de celular › 390 × 844) y abra <code>/m/</code>.</li>
+      <li>Use un celular real en la misma red Wi-Fi. Para eso, ejecute <code>runserver 0.0.0.0:8000</code> y agregue la IP del PC a <code>DJANGO_ALLOWED_HOSTS</code>.</li>
+    </ul>
+    Tenga lista una foto ficticia, por ejemplo de un poste o una calle sin personas.</li>
+  <li><strong>Grabación:</strong> use la Herramienta Recortes de Windows 11 (modo grabar), Xbox Game Bar (<code>Win + Alt + R</code>) u OBS Studio, en 1920 × 1080 con el zoom del navegador al 100 %. Cierre las notificaciones y oculte los marcadores.</li>
+  <li><strong>Edición:</strong> use Clipchamp, incluido en Windows 11.
+    <ul>
+      <li>Corte las esperas y acelere ×1,5 a ×2 la escritura de formularios.</li>
+      <li>Agregue los rótulos «N/8».</li>
+      <li>Grabe la voz en off con el texto de la última columna.</li>
+      <li>Exporte en MP4 1080p.</li>
+    </ul></li>
+</ol>
+</div>
+
+<table>
+  <thead><tr><th style="width:7%">Tiempo</th><th style="width:13%">Rótulo</th><th style="width:15%">Perfil · ruta</th><th style="width:33%">Acciones en pantalla</th><th>Voz en off</th></tr></thead>
+  <tr><td class="t">0:00–0:08</td><td>SGR · Delegaciones Municipales</td><td>Ventana A · <code>/ingresar/</code></td><td>Ingresar con el RUT de la coordinadora. Aparece el dashboard.</td><td class="voz">«Este es el SGR, el sistema que reemplaza las matrices Excel de las Delegaciones Municipales. Ingreso como coordinadora.»</td></tr>
+  <tr><td class="t">0:08–0:20</td><td>1/8 · Metas por período</td><td>Coordinador · Metas › Períodos de medición</td><td>Mostrar el período T4 2026 (vigente) y T3 (cerrado). Abrir «Editar» del T4 y señalar el tope de 120 %, el umbral ámbar, el mínimo y los valores de felicitación y reclamo. Cancelar.</td><td class="voz">«Primero configuro el período de medición: el tope por ítem, el umbral del semáforo y el mínimo exigido. Un período cerrado ya no admite cambios.»</td></tr>
+  <tr><td class="t">0:20–0:34</td><td>2/8 · Asignación de metas</td><td>Coordinador · Metas › Asignar metas a funcionarios</td><td>Abrir «Florencia Pizarro Valenzuela». Cambiar una ponderación para que la suma quede en 90 % (en rojo). Corregirla a 100 % (en verde) y guardar.</td><td class="voz">«Luego asigno a cada funcionario sus metas y ponderaciones. El sistema suma en vivo y no deja guardar si no da exactamente 100 %.»</td></tr>
+  <tr><td class="t">0:34–0:48</td><td>3/8 · Dashboard</td><td>Coordinador · Dashboard</td><td>Recorrer el cumplimiento promedio, el semáforo y el gráfico por funcionario con las líneas «Esperado hoy» y «Mínimo». Pasar el mouse por una barra. Filtrar por la delegación «Avenida del Mar».</td><td class="voz">«El dashboard compara a cada funcionario con lo esperado a la fecha. Verde está en meta, ámbar en riesgo y rojo bajo lo esperado, siempre con ícono y texto.»</td></tr>
+  <tr><td class="t">0:48–0:58</td><td>6/8 · Perfil Coordinador</td><td>Coordinador · Administración › Usuarios y Auditoría</td><td>Mostrar la lista de usuarios y el botón «Nuevo usuario». Abrir Auditoría: aparece el registro de las metas recién cambiadas.</td><td class="voz">«Como coordinadora administro usuarios y mantenedores. Toda operación crítica queda en una auditoría que no se puede modificar.»</td></tr>
+  <tr><td class="t">0:58–1:12</td><td>7/8 · Perfil Funcionario</td><td>Ventana B · Mi panel › Registrar actividad</td><td>Mostrar el panel personal: semáforo, cumplimiento por ítem y compromisos. Registrar una actividad de hoy:
+    <ul>
+      <li>Ítem: «Visitas a terreno».</li>
+      <li>Actividad: «Visita por luminaria apagada en pasaje Los Aromos».</li>
+      <li>Contacto ficticio con nombre y teléfono.</li>
+      <li>Marcar «Ingresar al Tubo» con una fecha comprometida.</li>
+    </ul>
+    Guardar: aparecen los códigos <code>ACT-…</code> y <code>TUB-…</code>.</td><td class="voz">«La funcionaria ve su propio avance y registra su gestión. Si genera un compromiso futuro, entra directo al Tubo.»</td></tr>
+  <tr><td class="t">1:12–1:26</td><td>4/8 · Tubo de compromisos</td><td>Funcionario · Tubo</td><td>Escribir «Aromos» en el buscador: la lista se filtra mientras se escribe. Mostrar el filtro «Vencidos». Abrir el compromiso nuevo y cambiar el estado a «En proceso» con una observación.</td><td class="voz">«El Tubo es la agenda compartida de la delegación. Busco por código, RUT o nombre sin recargar, y actualizo el estado con su historial.»</td></tr>
+  <tr><td class="t">1:26–1:36</td><td>5/8 · Evidencias</td><td>Funcionario · detalle del compromiso</td><td>En «Adjuntar evidencia», elegir la foto ficticia, escribir una descripción y subirla. Aparece la miniatura.</td><td class="voz">«Adjunto la evidencia. Solo se aceptan JPG, PNG o PDF de hasta 5 MB, y el sistema revisa el contenido real del archivo.»</td></tr>
+  <tr><td class="t">1:36–1:54</td><td>8/8 · App móvil</td><td>Funcionario · <code>/m/</code> (celular)</td><td>Mostrar el inicio con el cumplimiento. Ir a «Mi Tubo» y abrir el compromiso de Los Aromos. Tocar «Realizado» y «Guardar estado». En «Adjuntar evidencia», tomar una foto con la cámara y subirla.</td><td class="voz">«En terreno, la app móvil se instala desde el navegador. Cierro el compromiso con un toque y tomo la foto en el lugar.»</td></tr>
+  <tr><td class="t">1:54–2:00</td><td>SGR · Resultados</td><td>Ventana A · Dashboard</td><td>Volver al dashboard. Texto final en pantalla: «76/76 pruebas · OWASP Top 10 · Plan de mantención 2027».</td><td class="voz">«Así, cada gestión se registra una vez, se valida y se mide en línea.»</td></tr>
+</table>
+
+<div class="nota"><strong>Control antes de entregar:</strong>
+<ul style="margin-bottom:0">
+  <li>El video dura 2:00 o menos.</li>
+  <li>Aparecen los 8 rótulos.</li>
+  <li>No se ve ningún dato real: los RUT y teléfonos son ficticios.</li>
+  <li>No se ve la contraseña ni el archivo <code>.env</code>.</li>
+  <li>El audio se entiende sin música de fondo fuerte.</li>
+  <li>El archivo está insertado en la diapositiva 6 de la presentación y además hay una copia aparte.</li>
+</ul></div>
+</body>
+</html>

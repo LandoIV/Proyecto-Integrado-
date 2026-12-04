@@ -1,0 +1,42 @@
+{% extends "base.html" %}{% load sgr %}
+{% block titulo %}Actividades{% endblock %}
+{% block contenido %}
+<div class="d-flex flex-wrap justify-content-between align-items-center gap-2 mb-3">
+  <div><h1 class="titulo-pagina">Registro de actividades</h1>
+    <div class="subtitulo">Solo las actividades aprobadas, ejecutadas y con nombre y teléfono del usuario suman a la meta.</div></div>
+  <div class="d-flex gap-2">
+    <a class="btn btn-outline-secondary" href="?{{ request.GET.urlencode }}&exportar=csv"><i class="bi bi-download"></i> Exportar CSV</a>
+    {% if puede_registrar %}<a class="btn btn-primary" href="{% url 'gestion:actividad_nueva' %}"><i class="bi bi-plus-lg"></i> Registrar actividad</a>{% endif %}
+  </div>
+</div>
+<form class="row g-2 mb-3" method="get">
+  <div class="col-md-3"><input class="form-control" name="q" value="{{ request.GET.q }}" placeholder="Código, actividad o usuario atendido" aria-label="Buscar"></div>
+  <div class="col-md-2"><select class="form-select" name="estado" aria-label="Estado"><option value="">Todos los estados</option>
+    {% for v, t in estados %}<option value="{{ v }}" {% if request.GET.estado == v %}selected{% endif %}>{{ t }}</option>{% endfor %}</select></div>
+  {% if not user.es_funcionario %}
+  <div class="col-md-2"><select class="form-select" name="funcionario" aria-label="Funcionario"><option value="">Todos los funcionarios</option>
+    {% for f in funcionarios %}<option value="{{ f.pk }}" {% if request.GET.funcionario == f.pk|stringformat:'s' %}selected{% endif %}>{{ f.get_full_name }}</option>{% endfor %}</select></div>
+  {% endif %}
+  <div class="col-6 col-md-2"><input class="form-control" type="date" name="desde" value="{{ request.GET.desde }}" aria-label="Desde"></div>
+  <div class="col-6 col-md-2"><input class="form-control" type="date" name="hasta" value="{{ request.GET.hasta }}" aria-label="Hasta"></div>
+  <div class="col-md-1"><button class="btn btn-outline-primary w-100">Filtrar</button></div>
+</form>
+<div class="card"><div class="table-responsive"><table class="table table-hover mb-0">
+  <thead><tr><th>Código</th><th>Fecha</th>{% if not user.es_funcionario %}<th>Funcionario</th>{% endif %}<th>Ítem</th><th>Actividad</th><th>Estado</th><th class="text-center">Pondera</th></tr></thead>
+  <tbody>
+  {% for a in pagina %}
+  <tr>
+    <td><a class="codigo" href="{% url 'gestion:actividad' a.pk %}">{{ a.codigo }}</a></td>
+    <td class="text-nowrap">{{ a.fecha|date:"d-m-Y" }}</td>
+    {% if not user.es_funcionario %}<td>{{ a.funcionario.get_full_name }}</td>{% endif %}
+    <td class="small">{{ a.item }}</td>
+    <td>{{ a.descripcion|truncatechars:60 }}</td>
+    <td><span class="badge text-bg-{{ a.estado|clase_estado }}">{{ a.get_estado_display }}</span></td>
+    <td class="text-center">{% if a.pondera %}<i class="bi bi-check-circle-fill text-success" title="Suma a la meta"></i><span class="visually-hidden">Sí</span>
+      {% elif a.motivo_sin_puntaje %}<i class="bi bi-dash-circle text-muted" title="{{ a.motivo_sin_puntaje }}"></i><span class="visually-hidden">No: {{ a.motivo_sin_puntaje }}</span>
+      {% else %}<i class="bi bi-hourglass-split text-muted" title="Pendiente de aprobación"></i>{% endif %}</td>
+  </tr>
+  {% empty %}<tr><td colspan="7" class="text-center text-muted py-4">No hay actividades con estos filtros.</td></tr>{% endfor %}
+  </tbody></table></div>
+  <div class="card-footer bg-white">{% include "includes/paginacion.html" %}</div></div>
+{% endblock %}

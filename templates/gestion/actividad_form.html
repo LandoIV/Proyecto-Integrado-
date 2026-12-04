@@ -1,0 +1,36 @@
+{% extends "base.html" %}
+{% block titulo %}{% if actividad %}Editar actividad{% else %}Registrar actividad{% endif %}{% endblock %}
+{% block contenido %}
+<div class="row justify-content-center"><div class="col-12 col-xl-9">
+<h1 class="titulo-pagina mb-1">{% if actividad %}Corregir {{ actividad.codigo }}{% else %}Registrar actividad{% endif %}</h1>
+<div class="subtitulo mb-3">Máximo 7 actividades por día. La semana (lunes a domingo) se puede ingresar hasta el lunes siguiente.</div>
+{% if actividad.observacion_validacion %}<div class="alert alert-info"><strong>Observación del validador:</strong> {{ actividad.observacion_validacion }}</div>{% endif %}
+<form method="post" enctype="multipart/form-data" novalidate>{% csrf_token %}
+{% if form.non_field_errors %}<div class="alert alert-danger">{% for e in form.non_field_errors %}{{ e }}<br>{% endfor %}</div>{% endif %}
+<div class="card mb-3"><div class="card-header">Actividad</div><div class="card-body"><div class="row">
+  <div class="col-md-4">{% include "includes/campo.html" with campo=form.fecha %}</div>
+  <div class="col-md-8">{% include "includes/campo.html" with campo=form.item %}</div>
+  <div class="col-12">{% include "includes/campo.html" with campo=form.descripcion %}</div>
+  <div class="col-12">{% include "includes/campo.html" with campo=form.accion %}</div>
+  <div class="col-md-6">{% include "includes/campo.html" with campo=form.naturaleza %}</div>
+</div></div></div>
+<div class="card mb-3"><div class="card-header">Usuario atendido</div><div class="card-body"><div class="row">
+  <div class="col-md-6">{% include "includes/campo.html" with campo=form.contacto_nombre %}</div>
+  <div class="col-md-6">{% include "includes/campo.html" with campo=form.contacto_telefono %}</div>
+  <div class="col-md-6">{% include "includes/campo.html" with campo=form.subtipo %}</div>
+  <div class="col-md-6">{% include "includes/campo.html" with campo=form.organizacion %}</div>
+  <div class="col-12">{% include "includes/campo.html" with campo=form.usuario_es_delegado %}</div>
+  <div class="col-12"><div class="form-text"><i class="bi bi-info-circle"></i> Sin nombre y teléfono del usuario la actividad no suma puntaje. Las coordinaciones preparatorias y las gestiones donde el usuario es el delegado tampoco ponderan.</div></div>
+</div></div></div>
+<div class="card mb-3"><div class="card-header">Evidencia{% if not actividad %} y Tubo{% endif %}</div><div class="card-body"><div class="row">
+  <div class="col-12">{% include "includes/campo.html" with campo=form.evidencia %}</div>
+  {% if not actividad %}
+  <div class="col-md-6">{% include "includes/campo.html" with campo=form.ingresa_tubo %}</div>
+  <div class="col-md-6">{% include "includes/campo.html" with campo=form.fecha_compromiso %}</div>
+  {% endif %}
+</div></div></div>
+<div class="d-flex gap-2"><button class="btn btn-primary btn-grande">{% if actividad %}Guardar y reenviar a revisión{% else %}Registrar actividad{% endif %}</button>
+  <a class="btn btn-outline-secondary btn-grande" href="{% if actividad %}{% url 'gestion:actividad' actividad.pk %}{% else %}{% url 'gestion:actividades' %}{% endif %}">Cancelar</a></div>
+</form>
+</div></div>
+{% endblock %}

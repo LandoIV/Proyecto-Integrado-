@@ -1,0 +1,54 @@
+{% extends "base.html" %}{% load sgr %}
+{% block titulo %}{{ c.codigo }}{% endblock %}
+{% block contenido %}
+<div class="d-flex flex-wrap justify-content-between align-items-start gap-2 mb-3">
+  <div><a class="small" href="{% url 'gestion:tubo' %}"><i class="bi bi-arrow-left"></i> Tubo</a>
+    <h1 class="titulo-pagina mt-1"><span class="codigo fs-5">{{ c.codigo }}</span> · {{ c.descripcion }}</h1>
+    <div class="mt-1"><span class="badge text-bg-{{ c.estado|clase_estado }}">{{ c.get_estado_display }}</span>
+      {% if c.vencido %}<span class="badge text-bg-danger">Vencido</span>{% elif c.por_vencer %}<span class="badge text-bg-warning">Por vencer</span>{% endif %}
+      {% if c.estado == 'REALIZADO' %}<span class="badge text-bg-{{ c.estado_validacion|clase_estado }}">Validación: {{ c.get_estado_validacion_display }}</span>{% endif %}
+      {% if not c.editable %}<span class="badge text-bg-dark"><i class="bi bi-lock"></i> Aprobado: inmutable</span>{% endif %}</div></div>
+  {% if puede_modificar %}<a class="btn btn-outline-primary" href="{% url 'gestion:compromiso_editar' c.pk %}"><i class="bi bi-pencil"></i> Editar</a>{% endif %}
+</div>
+{% if c.observacion_validacion %}<div class="alert alert-info"><strong>Observación de validación:</strong> {{ c.observacion_validacion }}</div>{% endif %}
+<div class="row g-3">
+  <div class="col-lg-7">
+    <div class="card mb-3"><div class="card-body"><dl class="row mb-0">
+      <dt class="col-sm-4">Delegación</dt><dd class="col-sm-8">{{ c.delegacion }}</dd>
+      <dt class="col-sm-4">Fecha de solicitud</dt><dd class="col-sm-8">{{ c.fecha_solicitud|date:"d-m-Y" }} · {{ c.get_origen_display }}</dd>
+      <dt class="col-sm-4">Solicitante</dt><dd class="col-sm-8">{{ c.solicitante_nombre }}{% if c.solicitante_rut %} · <span class="codigo">{{ c.solicitante_rut }}</span>{% endif %}{% if c.solicitante_telefono %} · {{ c.solicitante_telefono }}{% endif %}</dd>
+      <dt class="col-sm-4">Territorio</dt><dd class="col-sm-8">{{ c.territorio|default:"—" }}</dd>
+      <dt class="col-sm-4">Responsable</dt><dd class="col-sm-8">{{ c.responsable.get_full_name }}</dd>
+      <dt class="col-sm-4">Fecha comprometida</dt><dd class="col-sm-8">{{ c.fecha_compromiso|date:"l d-m-Y" }}</dd>
+      <dt class="col-sm-4">Área de apoyo</dt><dd class="col-sm-8">{{ c.area_apoyo|default:"—" }}</dd>
+      <dt class="col-sm-4">Suma a la meta</dt><dd class="col-sm-8">{{ c.item|default:"No (solo agenda)" }}</dd>
+      {% if c.fecha_realizado %}<dt class="col-sm-4">Realizado el</dt><dd class="col-sm-8">{{ c.fecha_realizado|date:"d-m-Y" }}</dd>{% endif %}
+      {% if c.actividad_origen %}<dt class="col-sm-4">Actividad de origen</dt><dd class="col-sm-8"><a class="codigo" href="{% url 'gestion:actividad' c.actividad_origen.pk %}">{{ c.actividad_origen.codigo }}</a></dd>{% endif %}
+      <dt class="col-sm-4">Avance</dt><dd class="col-sm-8" style="white-space:pre-line">{{ c.observaciones|default:"—" }}</dd>
+    </dl></div></div>
+    {% url 'gestion:evidencia_subir' 'compromiso' c.pk as url_subir %}
+    {% include "includes/evidencias.html" with evidencias=c.evidencias.all puede_subir=puede_modificar url_subir=url_subir volver=request.path %}
+  </div>
+  <div class="col-lg-5">
+    {% if puede_modificar %}
+    <div class="card mb-3"><div class="card-header"><i class="bi bi-arrow-repeat"></i> Actualizar estado</div><div class="card-body">
+      <form method="post" action="{% url 'gestion:compromiso_estado' c.pk %}" novalidate>{% csrf_token %}
+        {% include "includes/form.html" with form=estado_form %}<button class="btn btn-primary w-100">Guardar estado</button></form>
+    </div></div>
+    {% endif %}
+    {% if validacion_form %}
+    <div class="card mb-3 border-start border-4 border-warning"><div class="card-header"><i class="bi bi-patch-check"></i> Validar compromiso realizado</div><div class="card-body">
+      <form method="post" action="{% url 'gestion:compromiso_validar' c.pk %}" novalidate>{% csrf_token %}
+        {% include "includes/form.html" with form=validacion_form %}<button class="btn btn-primary w-100">Registrar decisión</button></form>
+    </div></div>
+    {% endif %}
+    <div class="card"><div class="card-header"><i class="bi bi-clock-history"></i> Historial</div>
+      <ul class="list-group list-group-flush">
+        {% for h in c.historial.all %}
+        <li class="list-group-item small"><div class="d-flex justify-content-between"><strong>{% if h.estado_anterior %}{{ h.estado_anterior|etiqueta_estado }} → {% endif %}{{ h.estado_nuevo|etiqueta_estado }}</strong><span class="text-muted">{{ h.fecha|date:"d-m-Y H:i" }}</span></div>
+          <div class="text-muted">{{ h.usuario.get_full_name|default:"Sistema" }}{% if h.observacion %} · {{ h.observacion }}{% endif %}</div></li>
+        {% empty %}<li class="list-group-item small text-muted">Sin movimientos.</li>{% endfor %}
+      </ul></div>
+  </div>
+</div>
+{% endblock %}

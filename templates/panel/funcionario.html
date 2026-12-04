@@ -1,0 +1,79 @@
+{% extends "base.html" %}{% load sgr %}
+{% block titulo %}Panel de {{ funcionario.get_full_name }}{% endblock %}
+{% block contenido %}
+<div class="d-flex flex-wrap justify-content-between align-items-center gap-2 mb-3">
+  <div>
+    {% if funcionario != user %}<a class="small" href="{% url 'panel:delegacion' %}{% if periodo %}?periodo={{ periodo.pk }}{% endif %}"><i class="bi bi-arrow-left"></i> Panel de delegación</a>{% endif %}
+    <h1 class="titulo-pagina">{% if funcionario == user %}Mi panel de resultados{% else %}{{ funcionario.get_full_name }}{% endif %}</h1>
+    <div class="subtitulo">{{ funcionario.cargo|default:"" }} · {{ funcionario.delegacion }}{% if periodo %} · Corte al {{ hoy|date:"d-m-Y" }}{% endif %}</div>
+  </div>
+  <div class="d-flex gap-2 align-items-center">
+    {% if periodos %}<form method="get"><select class="form-select" name="periodo" data-autoenvio aria-label="Período">
+      {% for p in periodos %}<option value="{{ p.pk }}" {% if p.pk == periodo.pk %}selected{% endif %}>{{ p.nombre }}</option>{% endfor %}</select></form>{% endif %}
+    {% if funcionario == user and user.delegacion_id %}<a class="btn btn-primary text-nowrap" href="{% url 'gestion:actividad_nueva' %}"><i class="bi bi-plus-lg"></i> Registrar actividad</a>{% endif %}
+  </div>
+</div>
+{% if not periodo %}
+<div class="alert alert-info">No hay un período de medición configurado.</div>
+{% elif not r.items %}
+<div class="alert alert-warning"><i class="bi bi-info-circle"></i> {% if funcionario == user %}Aún no tiene metas asignadas para {{ periodo.nombre }}. Consulte con su coordinador.{% else %}Este funcionario no tiene metas asignadas para {{ periodo.nombre }}.{% endif %}</div>
+{% endif %}
+{% if r %}
+<div class="row g-3 mb-3">
+  <div class="col-md-6 col-xl-4"><div class="card h-100"><div class="card-body">
+    <div class="kpi-label">Cumplimiento total del período</div>
+    <div class="d-flex align-items-end gap-3 my-1"><div class="cifra-heroe">{{ r.total|pct }}</div>
+      <span class="estado-chip {{ r.semaforo }} mb-1"><i class="bi {{ r.semaforo|icono_semaforo }}" aria-hidden="true"></i>{{ r.semaforo|texto_semaforo }}</span></div>
+    <div class="medidor my-2" role="img" aria-label="Cumplimiento {{ r.total|pct }}; esperado a la fecha {{ r.esperado|pct }}">
+      <div class="relleno {{ r.semaforo }}" style="width: {{ r.total|ancho:periodo.tope_cumplimiento }}%"></div>
+      <div class="marca esperado" style="left: {{ r.esperado|ancho:periodo.tope_cumplimiento }}%" title="Esperado a la fecha"></div></div>
+    <div class="small text-muted">Esperado a la fecha: <strong>{{ r.esperado|pct }}</strong>{% if r.dias_ausencia %} ({{ r.dias_ausencia }} día(s) de ausencia descontados){% endif %} · Mínimo exigido {{ periodo.cumplimiento_minimo|pct:0 }} · Tope {{ periodo.tope_cumplimiento|pct:0 }}</div>
+    {% if r.ajustes %}<div class="small mt-1">Ajustes por felicitaciones/reclamos: <strong>{{ r.ajustes|pct }}</strong></div>{% endif %}
+  </div></div></div>
+  <div class="col-6 col-md-3 col-xl-2"><div class="card h-100"><div class="card-body"><div class="kpi-label">Compromisos en el Tubo</div><div class="kpi">{{ r.compromisos.total }}</div><div class="small text-muted">{{ r.compromisos.realizados_pct|floatformat:"-1" }} % realizados</div></div></div></div>
+  <div class="col-6 col-md-3 col-xl-2"><a class="text-decoration-none" href="{% url 'gestion:tubo' %}?estado=VENCIDO&responsable={{ funcionario.pk }}"><div class="card h-100"><div class="card-body"><div class="kpi-label">Compromisos vencidos</div><div class="kpi {% if r.compromisos.vencidos %}text-danger{% else %}text-body{% endif %}">{% if r.compromisos.vencidos %}<i class="bi bi-exclamation-circle fs-4" aria-hidden="true"></i> {% endif %}{{ r.compromisos.vencidos }}</div></div></div></a></div>
+  <div class="col-6 col-md-3 col-xl-2"><a class="text-decoration-none" href="{% url 'gestion:actividades' %}?estado=PENDIENTE{% if funcionario != user %}&funcionario={{ funcionario.pk }}{% endif %}"><div class="card h-100"><div class="card-body"><div class="kpi-label">Por validar</div><div class="kpi text-body">{{ pendientes }}</div><div class="small text-muted">pendientes u observadas</div></div></div></a></div>
+  <div class="col-6 col-md-3 col-xl-2"><div class="card h-100"><div class="card-body"><div class="kpi-label">Último ingreso</div><div class="kpi">{% if r.ultimo_ingreso %}{{ r.ultimo_ingreso|date:"d-m" }}{% else %}—{% endif %}</div>
+    <div class="small {% if r.dias_sin_ingreso and r.dias_sin_ingreso > 5 %}text-danger{% else %}text-muted{% endif %}">{% if r.dias_sin_ingreso == 0 %}hoy · {% elif r.dias_sin_ingreso %}hace {{ r.dias_sin_ingreso }} día(s) · {% endif %}{{ r.promedio_diario }} por día hábil</div></div></div></div>
+</div>
+
+<div class="row g-3">
+  <div class="col-xl-8">
+    <div class="card mb-3"><div class="card-header d-flex justify-content-between flex-wrap gap-2"><span>Cumplimiento por ítem de la matriz</span>
+      <span class="leyenda"><span><span class="muestra" style="background:var(--serie-1)"></span>Cumplimiento</span><span><span class="linea" style="border-color:#6c757d;border-top-style:solid"></span>Meta (100 %)</span></span></div>
+      <div class="card-body lista-medidores">
+        {% for i in r.items %}
+        <div class="fila">
+          <div><div class="fw-semibold small">{{ i.item.nombre }}</div><div class="small text-muted">Ponderación {{ i.ponderacion|pct:0 }}</div></div>
+          <div class="medidor" role="img" aria-label="{{ i.item.nombre }}: {{ i.cumplimiento|pct }}">
+            <div class="relleno" style="width: {{ i.cumplimiento|ancho:periodo.tope_cumplimiento }}%"></div>
+            <div class="marca meta" style="left: {{ 1|ancho:periodo.tope_cumplimiento }}%"></div></div>
+          <div class="small text-nowrap"><strong>{{ i.cumplimiento|pct }}</strong> · {{ i.avance }}/{{ i.meta }}{% if i.en_tope %} <span class="badge text-bg-light border">tope</span>{% endif %}
+            <div class="text-muted">aporta {{ i.resultado|pct:2 }}</div></div>
+        </div>
+        {% empty %}<p class="text-muted mb-0">Sin ítems asignados.</p>{% endfor %}
+      </div>
+      {% if r.items %}<div class="card-footer bg-white small text-muted">Solo suman actividades aprobadas, ejecutadas y con nombre y teléfono del usuario. Cada ítem tiene un tope de {{ periodo.tope_cumplimiento|pct:0 }}.</div>{% endif %}
+    </div>
+  </div>
+  <div class="col-xl-4">
+    <div class="card mb-3"><div class="card-header">Mis compromisos por estado</div><div class="card-body">
+      {% if r.compromisos.total %}
+      <div class="barra-segmentada mb-2" role="img" aria-label="{% for e, n in r.compromisos.por_estado.items %}{{ e }} {{ n }}; {% endfor %}">
+        {% for e, n in r.compromisos.por_estado.items %}{% if n %}<span style="width: {{ n|ancho:r.compromisos.total }}%; background: var(--ord-{{ forloop.counter }})" title="{{ e }}: {{ n }}"></span>{% endif %}{% endfor %}</div>
+      <div class="leyenda">{% for e, n in r.compromisos.por_estado.items %}<span><span class="muestra" style="background: var(--ord-{{ forloop.counter }})"></span>{{ e }} <strong class="text-body">{{ n }}</strong></span>{% endfor %}</div>
+      {% else %}<p class="text-muted small mb-0">Sin compromisos en el período.</p>{% endif %}
+    </div></div>
+    <div class="card mb-3"><div class="card-header d-flex justify-content-between"><span>Próximos compromisos</span><a class="small" href="{% url 'gestion:tubo' %}?responsable={{ funcionario.pk }}">Ver Tubo</a></div>
+      <ul class="list-group list-group-flush">{% for c in proximos %}
+        <li class="list-group-item small {% if c.vencido %}fila-vencida{% endif %}"><a href="{% url 'gestion:compromiso' c.pk %}" class="codigo">{{ c.codigo }}</a> · {{ c.descripcion|truncatechars:45 }}
+          <div class="text-muted">{{ c.fecha_compromiso|date:"d-m-Y" }} · {{ c.get_estado_display }}{% if c.vencido %} · <span class="text-danger fw-semibold">vencido</span>{% endif %}</div></li>
+      {% empty %}<li class="list-group-item small text-muted">No hay compromisos abiertos.</li>{% endfor %}</ul></div>
+  </div>
+</div>
+<div class="card"><div class="card-header d-flex justify-content-between"><span>Actividades recientes</span><a class="small" href="{% url 'gestion:actividades' %}{% if funcionario != user %}?funcionario={{ funcionario.pk }}{% endif %}">Ver todas</a></div>
+  <div class="table-responsive"><table class="table table-sm mb-0"><thead><tr><th>Código</th><th>Fecha</th><th>Ítem</th><th>Actividad</th><th>Estado</th></tr></thead><tbody>
+  {% for a in recientes %}<tr><td><a class="codigo" href="{% url 'gestion:actividad' a.pk %}">{{ a.codigo }}</a></td><td>{{ a.fecha|date:"d-m-Y" }}</td><td class="small">{{ a.item }}</td><td>{{ a.descripcion|truncatechars:60 }}</td><td><span class="badge text-bg-{{ a.estado|clase_estado }}">{{ a.get_estado_display }}</span></td></tr>
+  {% empty %}<tr><td colspan="5" class="text-muted text-center py-3">Sin actividades registradas.</td></tr>{% endfor %}</tbody></table></div></div>
+{% endif %}
+{% endblock %}

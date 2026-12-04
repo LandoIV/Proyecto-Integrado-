@@ -1,0 +1,115 @@
+Creating test database for alias 'default' ('file:memorydb_default?mode=memory&cache=shared')...
+Found 76 test(s).
+Operations to perform:
+  Synchronize unmigrated apps: humanize, messages, staticfiles
+  Apply all migrations: admin, auth, contenttypes, core, gestion, metas, sessions
+Synchronizing apps without migrations:
+  Creating tables...
+    Running deferred SQL...
+Running migrations:
+  Applying contenttypes.0001_initial... OK
+  Applying contenttypes.0002_remove_content_type_name... OK
+  Applying auth.0001_initial... OK
+  Applying auth.0002_alter_permission_name_max_length... OK
+  Applying auth.0003_alter_user_email_max_length... OK
+  Applying auth.0004_alter_user_username_opts... OK
+  Applying auth.0005_alter_user_last_login_null... OK
+  Applying auth.0006_require_contenttypes_0002... OK
+  Applying auth.0007_alter_validators_add_error_messages... OK
+  Applying auth.0008_alter_user_username_max_length... OK
+  Applying auth.0009_alter_user_last_name_max_length... OK
+  Applying auth.0010_alter_group_name_max_length... OK
+  Applying auth.0011_update_proxy_permissions... OK
+  Applying auth.0012_alter_user_first_name_max_length... OK
+  Applying core.0001_initial... OK
+  Applying admin.0001_initial... OK
+  Applying admin.0002_logentry_remove_auto_add... OK
+  Applying admin.0003_logentry_add_action_flag_choices... OK
+  Applying metas.0001_initial... OK
+  Applying gestion.0001_initial... OK
+  Applying sessions.0001_initial...test_registro_de_auditoria_es_inmutable (core.tests.test_seguridad.AuditoriaTest.test_registro_de_auditoria_es_inmutable) ... ok
+test_anonimo_es_redirigido_al_ingreso (core.tests.test_seguridad.AutenticacionTest.test_anonimo_es_redirigido_al_ingreso) ... C:\Users\orlan\OneDrive\Documentos\Analista 4 Semestre\Proyecto Integrado\Eva 4\SGR\.venv\Lib\site-packages\django\core\handlers\base.py:61: UserWarning: No directory at: C:\Users\orlan\OneDrive\Documentos\Analista 4 Semestre\Proyecto Integrado\Eva 4\SGR\staticfiles\
+  mw_instance = middleware(adapted_handler)
+ok
+test_bloqueo_tras_cinco_intentos_fallidos (core.tests.test_seguridad.AutenticacionTest.test_bloqueo_tras_cinco_intentos_fallidos) ... ok
+test_cabeceras_de_seguridad (core.tests.test_seguridad.AutenticacionTest.test_cabeceras_de_seguridad) ... ok
+test_cambio_de_password_obligatorio_en_primer_ingreso (core.tests.test_seguridad.AutenticacionTest.test_cambio_de_password_obligatorio_en_primer_ingreso) ... ok
+test_csrf_obligatorio_en_formularios (core.tests.test_seguridad.AutenticacionTest.test_csrf_obligatorio_en_formularios) ... ok
+test_ingreso_con_rut_con_puntos (core.tests.test_seguridad.AutenticacionTest.test_ingreso_con_rut_con_puntos) ... ok
+test_recuperacion_envia_enlace_sin_revelar_si_existe (core.tests.test_seguridad.AutenticacionTest.test_recuperacion_envia_enlace_sin_revelar_si_existe) ... ok
+test_coordinador_no_puede_asignar_rol_administrador (core.tests.test_seguridad.ControlDeAccesoTest.test_coordinador_no_puede_asignar_rol_administrador) ... ok
+test_crear_usuario_genera_password_temporal_y_obliga_cambio (core.tests.test_seguridad.ControlDeAccesoTest.test_crear_usuario_genera_password_temporal_y_obliga_cambio) ... ok
+test_funcionario_no_accede_a_administracion (core.tests.test_seguridad.ControlDeAccesoTest.test_funcionario_no_accede_a_administracion) ... ok
+test_funcionario_requiere_delegacion_y_cargo (core.tests.test_seguridad.ControlDeAccesoTest.test_funcionario_requiere_delegacion_y_cargo) ... ok
+test_password_debil_rechazada (core.tests.test_seguridad.ValidadoresTest.test_password_debil_rechazada) ... ok
+test_rut_se_normaliza (core.tests.test_seguridad.ValidadoresTest.test_rut_se_normaliza) ... ok
+test_rut_valido_e_invalido (core.tests.test_seguridad.ValidadoresTest.test_rut_valido_e_invalido) ... ok
+test_aprobada_no_se_puede_editar (gestion.tests.test_flujos.ActividadesTest.test_aprobada_no_se_puede_editar) ... ok
+test_correccion_de_rechazada_vuelve_a_revision (gestion.tests.test_flujos.ActividadesTest.test_correccion_de_rechazada_vuelve_a_revision) ... ok
+test_exportar_csv (gestion.tests.test_flujos.ActividadesTest.test_exportar_csv) ... ok
+test_otro_funcionario_no_edita_ni_ve_actividades_ajenas (gestion.tests.test_flujos.ActividadesTest.test_otro_funcionario_no_edita_ni_ve_actividades_ajenas) ... ok
+test_registro_genera_codigo_y_queda_pendiente (gestion.tests.test_flujos.ActividadesTest.test_registro_genera_codigo_y_queda_pendiente) ... ok
+test_archivo_disfrazado_de_imagen (gestion.tests.test_flujos.EvidenciasTest.test_archivo_disfrazado_de_imagen) ... ok
+test_evidencia_de_actividad_privada_entre_funcionarios (gestion.tests.test_flujos.EvidenciasTest.test_evidencia_de_actividad_privada_entre_funcionarios) ... ok
+test_evidencia_solo_visible_para_su_ambito (gestion.tests.test_flujos.EvidenciasTest.test_evidencia_solo_visible_para_su_ambito) ... ok
+test_extension_no_permitida (gestion.tests.test_flujos.EvidenciasTest.test_extension_no_permitida) ... ok
+test_imagen_valida_se_guarda_con_nombre_aleatorio (gestion.tests.test_flujos.EvidenciasTest.test_imagen_valida_se_guarda_con_nombre_aleatorio) ... ok
+test_pdf_falso_rechazado (gestion.tests.test_flujos.EvidenciasTest.test_pdf_falso_rechazado) ... ok
+test_solo_el_responsable_adjunta (gestion.tests.test_flujos.EvidenciasTest.test_solo_el_responsable_adjunta) ... ok
+test_tamano_maximo (gestion.tests.test_flujos.EvidenciasTest.test_tamano_maximo) ... ok
+test_busqueda_dinamica_por_codigo_rut_y_nombre (gestion.tests.test_flujos.TuboTest.test_busqueda_dinamica_por_codigo_rut_y_nombre) ... ok
+test_compromiso_aprobado_es_inmutable (gestion.tests.test_flujos.TuboTest.test_compromiso_aprobado_es_inmutable) ... ok
+test_control_de_concurrencia_por_version (gestion.tests.test_flujos.TuboTest.test_control_de_concurrencia_por_version) ... ok
+test_filtro_vencidos (gestion.tests.test_flujos.TuboTest.test_filtro_vencidos) ... ok
+test_redireccion_abierta_bloqueada (gestion.tests.test_flujos.TuboTest.test_redireccion_abierta_bloqueada) ... ok
+test_solo_el_responsable_modifica (gestion.tests.test_flujos.TuboTest.test_solo_el_responsable_modifica) ... ok
+test_toda_la_delegacion_ve_el_tubo_pero_otra_delegacion_no (gestion.tests.test_flujos.TuboTest.test_toda_la_delegacion_ve_el_tubo_pero_otra_delegacion_no) ... ok
+test_validacion_de_compromiso_realizado (gestion.tests.test_flujos.TuboTest.test_validacion_de_compromiso_realizado) ... ok
+test_delegado_aprueba_en_su_delegacion (gestion.tests.test_flujos.ValidacionTest.test_delegado_aprueba_en_su_delegacion) ... ok
+test_delegado_de_otra_delegacion_no_valida (gestion.tests.test_flujos.ValidacionTest.test_delegado_de_otra_delegacion_no_valida) ... ok
+test_funcionario_no_valida (gestion.tests.test_flujos.ValidacionTest.test_funcionario_no_valida) ... ok
+test_nadie_valida_sus_propios_registros (gestion.tests.test_flujos.ValidacionTest.test_nadie_valida_sus_propios_registros) ... ok
+test_rechazo_exige_observacion (gestion.tests.test_flujos.ValidacionTest.test_rechazo_exige_observacion) ... ok
+test_registro_aprobado_es_inmutable (gestion.tests.test_flujos.ValidacionTest.test_registro_aprobado_es_inmutable) ... ok
+test_fecha_limite_es_el_lunes_siguiente (gestion.tests.test_reglas.CierreSemanalTest.test_fecha_limite_es_el_lunes_siguiente) ... ok
+test_no_se_aceptan_fechas_futuras (gestion.tests.test_reglas.CierreSemanalTest.test_no_se_aceptan_fechas_futuras) ... ok
+test_semana_abierta_hasta_el_lunes_y_cerrada_el_martes (gestion.tests.test_reglas.CierreSemanalTest.test_semana_abierta_hasta_el_lunes_y_cerrada_el_martes) ... ok
+test_fecha_compromiso_obligatoria_al_ingresar_al_tubo (gestion.tests.test_reglas.LimitesTest.test_fecha_compromiso_obligatoria_al_ingresar_al_tubo) ... ok
+test_maximo_siete_actividades_por_dia (gestion.tests.test_reglas.LimitesTest.test_maximo_siete_actividades_por_dia) ... ok
+test_periodo_cerrado_bloquea_registros (gestion.tests.test_reglas.LimitesTest.test_periodo_cerrado_bloquea_registros) ... ok
+test_semana_cerrada_rechazada_en_el_formulario (gestion.tests.test_reglas.LimitesTest.test_semana_cerrada_rechazada_en_el_formulario) ... ok
+test_actividades_que_no_suman (metas.tests.test_calculos.CumplimientoTest.test_actividades_que_no_suman) ... ok
+test_ausencias_reducen_la_meta_esperada (metas.tests.test_calculos.CumplimientoTest.test_ausencias_reducen_la_meta_esperada) ... ok
+test_compromiso_realizado_y_aprobado_suma_a_su_item (metas.tests.test_calculos.CumplimientoTest.test_compromiso_realizado_y_aprobado_suma_a_su_item) ... ok
+test_cumplimiento_ponderado (metas.tests.test_calculos.CumplimientoTest.test_cumplimiento_ponderado) ... ok
+test_felicitacion_y_reclamo_ajustan_y_total_no_es_negativo (metas.tests.test_calculos.CumplimientoTest.test_felicitacion_y_reclamo_ajustan_y_total_no_es_negativo) ... ok
+test_resumen_de_delegacion (metas.tests.test_calculos.CumplimientoTest.test_resumen_de_delegacion) ... ok
+test_tope_de_120_por_ciento_por_item (metas.tests.test_calculos.CumplimientoTest.test_tope_de_120_por_ciento_por_item) ... ok
+test_cuenta_solo_lunes_a_viernes (metas.tests.test_calculos.DiasHabilesTest.test_cuenta_solo_lunes_a_viernes) ... ok
+test_fin_anterior_al_inicio (metas.tests.test_calculos.PeriodoTest.test_fin_anterior_al_inicio) ... ok
+test_periodos_no_se_superponen (metas.tests.test_calculos.PeriodoTest.test_periodos_no_se_superponen) ... ok
+test_clasificacion (metas.tests.test_calculos.SemaforoTest.test_clasificacion) ... ok
+test_delegado_no_registra_ajustes_de_otra_delegacion (metas.tests.test_vistas.AjustesYAusenciasTest.test_delegado_no_registra_ajustes_de_otra_delegacion) ... ok
+test_delegado_registra_ausencia (metas.tests.test_vistas.AjustesYAusenciasTest.test_delegado_registra_ausencia) ... ok
+test_felicitacion_exige_respaldo (metas.tests.test_vistas.AjustesYAusenciasTest.test_felicitacion_exige_respaldo) ... ok
+test_solo_el_delegado_registra_felicitaciones (metas.tests.test_vistas.AjustesYAusenciasTest.test_solo_el_delegado_registra_felicitaciones) ... ok
+test_asignacion_valida_y_aplicar_a_pares (metas.tests.test_vistas.AsignacionMetasTest.test_asignacion_valida_y_aplicar_a_pares) ... ok
+test_configuracion_lista_funcionarios_con_estado_de_metas (metas.tests.test_vistas.AsignacionMetasTest.test_configuracion_lista_funcionarios_con_estado_de_metas) ... ok
+test_delegado_y_funcionario_no_asignan_metas (metas.tests.test_vistas.AsignacionMetasTest.test_delegado_y_funcionario_no_asignan_metas) ... ok
+test_periodo_cerrado_no_admite_cambios (metas.tests.test_vistas.AsignacionMetasTest.test_periodo_cerrado_no_admite_cambios) ... ok
+test_ponderaciones_deben_sumar_100 (metas.tests.test_vistas.AsignacionMetasTest.test_ponderaciones_deben_sumar_100) ... ok
+test_inicio_movil_y_tubo_propio (panel.tests.test_panel.AppMovilTest.test_inicio_movil_y_tubo_propio) ... ok
+test_manifiesto_y_service_worker (panel.tests.test_panel.AppMovilTest.test_manifiesto_y_service_worker) ... ok
+test_registrar_compromiso_desde_movil (panel.tests.test_panel.AppMovilTest.test_registrar_compromiso_desde_movil) ... ok
+test_coordinador_ve_todas_y_filtra_por_delegacion (panel.tests.test_panel.DashboardTest.test_coordinador_ve_todas_y_filtra_por_delegacion) ... ok
+test_delegado_ve_su_delegacion_y_no_otra (panel.tests.test_panel.DashboardTest.test_delegado_ve_su_delegacion_y_no_otra) ... ok
+test_funcionario_no_ve_panel_ajeno (panel.tests.test_panel.DashboardTest.test_funcionario_no_ve_panel_ajeno) ... ok
+test_funcionario_ve_su_panel (panel.tests.test_panel.DashboardTest.test_funcionario_ve_su_panel) ... ok
+
+----------------------------------------------------------------------
+Ran 76 tests in 2.366s
+
+OK
+Destroying test database for alias 'default' ('file:memorydb_default?mode=memory&cache=shared')...
+ OK
+System check identified no issues (0 silenced).

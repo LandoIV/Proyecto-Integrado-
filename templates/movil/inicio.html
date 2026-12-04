@@ -1,0 +1,25 @@
+{% extends "movil/base_movil.html" %}{% load sgr %}
+{% block titulo %}Inicio{% endblock %}
+{% block encabezado %}Hola, {{ user.first_name }}{% endblock %}
+{% block contenido %}
+{% if r %}
+<div class="card mb-3"><div class="card-body">
+  <div class="kpi-label">Mi cumplimiento · {{ periodo.nombre }}</div>
+  <div class="d-flex align-items-center justify-content-between my-1"><div class="cifra-heroe" style="font-size:2.4rem">{{ r.total|pct }}</div>
+    <span class="estado-chip {{ r.semaforo }}"><i class="bi {{ r.semaforo|icono_semaforo }}" aria-hidden="true"></i>{{ r.semaforo|texto_semaforo }}</span></div>
+  <div class="medidor my-2"><div class="relleno {{ r.semaforo }}" style="width: {{ r.total|ancho:periodo.tope_cumplimiento }}%"></div>
+    <div class="marca esperado" style="left: {{ r.esperado|ancho:periodo.tope_cumplimiento }}%"></div></div>
+  <div class="small text-muted">Esperado a hoy: {{ r.esperado|pct }}</div>
+</div></div>
+{% endif %}
+<div class="row g-2 mb-3">
+  <div class="col-6"><a href="{% url 'movil:tubo' %}" class="card text-decoration-none h-100"><div class="card-body py-2"><div class="kpi-label">Abiertos</div><div class="kpi text-body">{{ compromisos|length }}</div></div></a></div>
+  <div class="col-6"><a href="{% url 'movil:tubo' %}?estado=VENCIDO" class="card text-decoration-none h-100"><div class="card-body py-2"><div class="kpi-label">Vencidos</div><div class="kpi {% if vencidos %}text-danger{% else %}text-body{% endif %}">{{ vencidos }}</div></div></a></div>
+</div>
+<div class="d-grid gap-2 mb-3">
+  <a class="btn btn-primary btn-grande" href="{% url 'movil:compromiso_nuevo' %}"><i class="bi bi-plus-circle"></i> Nuevo compromiso</a>
+  <a class="btn btn-outline-primary btn-grande" href="{% url 'movil:actividad_nueva' %}"><i class="bi bi-camera"></i> Registrar actividad con foto</a>
+</div>
+<h2 class="h6 text-muted text-uppercase">Mis próximos compromisos</h2>
+{% for c in compromisos %}{% include "movil/_tarjeta.html" %}{% empty %}<p class="text-muted small">No tiene compromisos abiertos.</p>{% endfor %}
+{% endblock %}

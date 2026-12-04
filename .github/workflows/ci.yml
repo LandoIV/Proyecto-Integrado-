@@ -1,0 +1,45 @@
+# Integración continua del SGR (Plan de Mantención, sección 5): cada cambio se prueba sobre PostgreSQL 16
+# antes de desplegarse, y se revisan las dependencias con vulnerabilidades conocidas.
+name: CI
+on:
+  push:
+  pull_request:
+  schedule:
+    - cron: "0 11 * * 2"   # martes 08:00 (Chile): revisión semanal de dependencias aunque no haya cambios
+
+jobs:
+  pruebas:
+    runs-on: ubuntu-24.04
+    services:
+      postgres:
+        image: postgres:16
+        env:
+          POSTGRES_USER: sgr
+          POSTGRES_PASSWORD: sgr-ci
+          POSTGRES_DB: sgr
+        ports: ["5432:5432"]
+        options: >-
+          --health-cmd pg_isready --health-interval 5s --health-timeout 5s --health-retries 10
+    env:
+      DJANGO_SECRET_KEY: ci-${{ github.run_id }}-clave-temporal-solo-para-pruebas-automatizadas-del-sgr
+      DATABASE_URL: postgres://sgr:sgr-ci@localhost:5432/sgr
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.13"
+          cache: pip
+      - name: Dependencias
+        run: pip install -r requirements.txt pip-audit
+      - name: Migraciones al día con los modelos
+        run: python manage.py makemigrations --check --dry-run
+      - name: Pruebas automatizadas (PostgreSQL 16)
+        run: python manage.py test --verbosity 2
+      - name: Vulnerabilidades conocidas en dependencias
+        run: pip-audit -r requirements.txt
+      - name: Configuración de producción
+        env:
+          DJANGO_DEBUG: "0"
+          DJANGO_HTTPS: "1"
+          DJANGO_ALLOWED_HOSTS: sgr.ejemplo.cl
+        run: python manage.py check --deploy --fail-level ERROR

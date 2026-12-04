@@ -1,0 +1,7 @@
+{% load sgr %}<a class="tarjeta-compromiso {{ c.estado }}{% if c.vencido %} vencido{% endif %}" href="{% url 'movil:compromiso' c.pk %}">
+  <div class="d-flex justify-content-between small"><span class="codigo text-muted">{{ c.codigo }}</span>
+    <span class="badge text-bg-{{ c.estado|clase_estado }}">{{ c.get_estado_display }}</span></div>
+  <div class="fw-semibold my-1">{{ c.descripcion|truncatechars:80 }}</div>
+  <div class="small text-muted d-flex justify-content-between"><span><i class="bi bi-person"></i> {{ c.solicitante_nombre }}</span>
+    <span class="{% if c.vencido %}text-danger fw-semibold{% endif %}"><i class="bi bi-calendar-event"></i> {{ c.fecha_compromiso|date:"d-m-Y" }}{% if c.vencido %} · vencido{% elif c.por_vencer %} · pronto{% endif %}</span></div>
+</a>

@@ -1,0 +1,49 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 640 342" width="640" height="342" font-family="Segoe UI, Arial, sans-serif">
+<text x="0" y="14" font-size="11" fill="#1f2328" font-weight="600">Tiempo de respuesta p95 por pantalla (ms)</text>
+<rect x="130" y="24" width="10" height="10" rx="2" fill="#84b9f3"/>
+<text x="144" y="33" font-size="10" fill="#1f2328">10 usuarios</text>
+<rect x="216" y="24" width="10" height="10" rx="2" fill="#338ced"/>
+<text x="230" y="33" font-size="10" fill="#1f2328">25 usuarios</text>
+<rect x="302" y="24" width="10" height="10" rx="2" fill="#0e3d7e"/>
+<text x="316" y="33" font-size="10" fill="#1f2328">50 usuarios</text>
+<line x1="130.0" y1="42" x2="130.0" y2="320" stroke="#e3e5e8" stroke-width="1"/>
+<text x="130.0" y="334" font-size="9" fill="#5c636a" text-anchor="middle">0</text>
+<line x1="242.5" y1="42" x2="242.5" y2="320" stroke="#e3e5e8" stroke-width="1"/>
+<text x="242.5" y="334" font-size="9" fill="#5c636a" text-anchor="middle">500</text>
+<line x1="355.0" y1="42" x2="355.0" y2="320" stroke="#e3e5e8" stroke-width="1"/>
+<text x="355.0" y="334" font-size="9" fill="#5c636a" text-anchor="middle">1.000</text>
+<line x1="467.5" y1="42" x2="467.5" y2="320" stroke="#e3e5e8" stroke-width="1"/>
+<text x="467.5" y="334" font-size="9" fill="#5c636a" text-anchor="middle">1.500</text>
+<line x1="580.0" y1="42" x2="580.0" y2="320" stroke="#e3e5e8" stroke-width="1"/>
+<text x="580.0" y="334" font-size="9" fill="#5c636a" text-anchor="middle">2.000</text>
+<text x="122" y="65.5" font-size="10" fill="#1f2328" text-anchor="end">Dashboard</text>
+<path d="M130,46 H264.925 Q267.925,46 267.925,49 V52 Q267.925,55 264.925,55 H130 Z" fill="#84b9f3"/>
+<path d="M130,57 H350.20000000000005 Q353.20000000000005,57 353.20000000000005,60 V63 Q353.20000000000005,66 350.20000000000005,66 H130 Z" fill="#338ced"/>
+<path d="M130,68 H569.35 Q572.35,68 572.35,71 V74 Q572.35,77 569.35,77 H130 Z" fill="#0e3d7e"/>
+<text x="576.4" y="76" font-size="9" fill="#1f2328">1.966</text>
+<text x="122" y="110.5" font-size="10" fill="#1f2328" text-anchor="end">Tubo</text>
+<path d="M130,91 H323.425 Q326.425,91 326.425,94 V97 Q326.425,100 323.425,100 H130 Z" fill="#84b9f3"/>
+<path d="M130,102 H355.375 Q358.375,102 358.375,105 V108 Q358.375,111 355.375,111 H130 Z" fill="#338ced"/>
+<path d="M130,113 H554.05 Q557.05,113 557.05,116 V119 Q557.05,122 554.05,122 H130 Z" fill="#0e3d7e"/>
+<text x="561.0" y="121" font-size="9" fill="#1f2328">1.898</text>
+<text x="122" y="155.5" font-size="10" fill="#1f2328" text-anchor="end">Búsqueda dinámica</text>
+<path d="M130,136 H199.0 Q202.0,136 202.0,139 V142 Q202.0,145 199.0,145 H130 Z" fill="#84b9f3"/>
+<path d="M130,147 H190.225 Q193.225,147 193.225,150 V153 Q193.225,156 190.225,156 H130 Z" fill="#338ced"/>
+<path d="M130,158 H244.9 Q247.9,158 247.9,161 V164 Q247.9,167 244.9,167 H130 Z" fill="#0e3d7e"/>
+<text x="251.9" y="166" font-size="9" fill="#1f2328">524</text>
+<text x="122" y="200.5" font-size="10" fill="#1f2328" text-anchor="end">Actividades</text>
+<path d="M130,181 H212.5 Q215.5,181 215.5,184 V187 Q215.5,190 212.5,190 H130 Z" fill="#84b9f3"/>
+<path d="M130,192 H280.45000000000005 Q283.45000000000005,192 283.45000000000005,195 V198 Q283.45000000000005,201 280.45000000000005,201 H130 Z" fill="#338ced"/>
+<path d="M130,203 H411.40000000000003 Q414.40000000000003,203 414.40000000000003,206 V209 Q414.40000000000003,212 411.40000000000003,212 H130 Z" fill="#0e3d7e"/>
+<text x="418.4" y="211" font-size="9" fill="#1f2328">1.264</text>
+<text x="122" y="245.5" font-size="10" fill="#1f2328" text-anchor="end">App móvil</text>
+<path d="M130,226 H235.45 Q238.45,226 238.45,229 V232 Q238.45,235 235.45,235 H130 Z" fill="#84b9f3"/>
+<path d="M130,237 H210.25 Q213.25,237 213.25,240 V243 Q213.25,246 210.25,246 H130 Z" fill="#338ced"/>
+<path d="M130,248 H274.6 Q277.6,248 277.6,251 V254 Q277.6,257 274.6,257 H130 Z" fill="#0e3d7e"/>
+<text x="281.6" y="256" font-size="9" fill="#1f2328">656</text>
+<text x="122" y="290.5" font-size="10" fill="#1f2328" text-anchor="end">Tubo móvil</text>
+<path d="M130,271 H186.85 Q189.85,271 189.85,274 V277 Q189.85,280 186.85,280 H130 Z" fill="#84b9f3"/>
+<path d="M130,282 H192.925 Q195.925,282 195.925,285 V288 Q195.925,291 192.925,291 H130 Z" fill="#338ced"/>
+<path d="M130,293 H253.89999999999998 Q256.9,293 256.9,296 V299 Q256.9,302 253.89999999999998,302 H130 Z" fill="#0e3d7e"/>
+<text x="260.9" y="301" font-size="9" fill="#1f2328">564</text>
+</svg>

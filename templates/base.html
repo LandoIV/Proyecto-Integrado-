@@ -1,0 +1,101 @@
+{% load static %}<!doctype html>
+<html lang="es">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="theme-color" content="#b3121b">
+  <title>{% block titulo %}SGR{% endblock %} · Delegaciones Municipales</title>
+  <link rel="manifest" href="/manifest.webmanifest">
+  <link rel="icon" href="{% static 'img/icono-192.png' %}">
+  <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/css/bootstrap.min.css" rel="stylesheet" integrity="sha384-QWTKZyjpPEjISv5WaRU9OFeRpok6YctnYmDr5pNlyT2bRjXh0JMhjY6hW+ALEwIH" crossorigin="anonymous">
+  <link href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.11.3/font/bootstrap-icons.min.css" rel="stylesheet" integrity="sha384-XGjxtQfXaH2tnPFa9x+ruJTuLE3Aa6LhHSWRr1XeTyhezb4abCG4ccI5AkVDxqC+" crossorigin="anonymous">
+  <link href="{% static 'css/sgr.css' %}" rel="stylesheet">
+  {% block head %}{% endblock %}
+</head>
+<body>
+<a class="skip-link" href="#contenido">Saltar al contenido</a>
+{% if user.is_authenticated and not user.debe_cambiar_password %}
+<nav class="navbar navbar-expand-xl sgr-nav sticky-top" aria-label="Navegación principal">
+  <div class="container-fluid px-3 px-lg-4">
+    <a class="navbar-brand" href="{% url 'panel:inicio' %}">SGR<small>Sistema de Gestión de Resultados</small></a>
+    <button class="navbar-toggler" type="button" data-bs-toggle="collapse" data-bs-target="#menu" aria-controls="menu" aria-expanded="false" aria-label="Abrir menú">
+      <span class="navbar-toggler-icon"></span>
+    </button>
+    <div class="collapse navbar-collapse" id="menu">
+      {% with r=request.resolver_match.namespace %}
+      <ul class="navbar-nav me-auto">
+        <li class="nav-item"><a class="nav-link {% if r == 'panel' %}active{% endif %}" href="{% url 'panel:inicio' %}"><i class="bi bi-speedometer2"></i> Dashboard</a></li>
+        <li class="nav-item"><a class="nav-link {% if request.resolver_match.url_name == 'tubo' or request.resolver_match.url_name == 'compromiso' %}active{% endif %}" href="{% url 'gestion:tubo' %}"><i class="bi bi-kanban"></i> Tubo</a></li>
+        <li class="nav-item"><a class="nav-link {% if 'actividad' in request.resolver_match.url_name %}active{% endif %}" href="{% url 'gestion:actividades' %}"><i class="bi bi-journal-check"></i> Actividades</a></li>
+        {% if user.puede_validar %}
+        <li class="nav-item"><a class="nav-link {% if request.resolver_match.url_name == 'validaciones' %}active{% endif %}" href="{% url 'gestion:validaciones' %}"><i class="bi bi-patch-check"></i> Validar</a></li>
+        {% endif %}
+        {% if user.es_admin or user.es_coordinador %}
+        <li class="nav-item dropdown">
+          <a class="nav-link dropdown-toggle {% if r == 'metas' %}active{% endif %}" href="#" role="button" data-bs-toggle="dropdown" aria-expanded="false"><i class="bi bi-bullseye"></i> Metas</a>
+          <ul class="dropdown-menu">
+            <li><a class="dropdown-item" href="{% url 'core:mantenedor' 'periodos' %}">Períodos de medición</a></li>
+            <li><a class="dropdown-item" href="{% url 'core:mantenedor' 'items-meta' %}">Catálogo de ítems</a></li>
+            <li><a class="dropdown-item" href="{% url 'metas:configurar' %}">Asignar metas a funcionarios</a></li>
+            <li><hr class="dropdown-divider"></li>
+            <li><a class="dropdown-item" href="{% url 'metas:ausencias' %}">Ausencias (semáforo)</a></li>
+            <li><a class="dropdown-item" href="{% url 'metas:ajustes' %}">Felicitaciones y reclamos</a></li>
+          </ul>
+        </li>
+        <li class="nav-item dropdown">
+          <a class="nav-link dropdown-toggle {% if r == 'core' %}active{% endif %}" href="#" role="button" data-bs-toggle="dropdown" aria-expanded="false"><i class="bi bi-gear"></i> Administración</a>
+          <ul class="dropdown-menu">
+            <li><a class="dropdown-item" href="{% url 'core:usuarios' %}">Usuarios</a></li>
+            <li><a class="dropdown-item" href="{% url 'core:mantenedor' 'delegaciones' %}">Delegaciones</a></li>
+            <li><a class="dropdown-item" href="{% url 'core:mantenedor' 'territorios' %}">Territorios</a></li>
+            <li><a class="dropdown-item" href="{% url 'core:mantenedor' 'cargos' %}">Cargos</a></li>
+            <li><a class="dropdown-item" href="{% url 'core:mantenedor' 'organizaciones' %}">Organizaciones comunitarias</a></li>
+            <li><a class="dropdown-item" href="{% url 'core:mantenedor' 'tipos-atencion' %}">Tipos de atención</a></li>
+            <li><a class="dropdown-item" href="{% url 'core:mantenedor' 'subtipos-atencion' %}">Subtipos de atención</a></li>
+            <li><hr class="dropdown-divider"></li>
+            <li><a class="dropdown-item" href="{% url 'core:auditoria' %}">Auditoría</a></li>
+          </ul>
+        </li>
+        {% elif user.es_delegado %}
+        <li class="nav-item dropdown">
+          <a class="nav-link dropdown-toggle" href="#" role="button" data-bs-toggle="dropdown" aria-expanded="false"><i class="bi bi-people"></i> Delegación</a>
+          <ul class="dropdown-menu">
+            <li><a class="dropdown-item" href="{% url 'metas:ausencias' %}">Ausencias (semáforo)</a></li>
+            <li><a class="dropdown-item" href="{% url 'metas:ajustes' %}">Felicitaciones y reclamos</a></li>
+            <li><a class="dropdown-item" href="{% url 'core:mantenedor' 'organizaciones' %}">Organizaciones comunitarias</a></li>
+          </ul>
+        </li>
+        {% endif %}
+      </ul>
+      {% endwith %}
+      <ul class="navbar-nav">
+        <li class="nav-item"><a class="nav-link" href="{% url 'movil:inicio' %}" title="Abrir la app móvil"><i class="bi bi-phone"></i><span class="d-xl-none"> App móvil</span></a></li>
+        <li class="nav-item dropdown">
+          <a class="nav-link dropdown-toggle" href="#" role="button" data-bs-toggle="dropdown" aria-expanded="false">
+            <i class="bi bi-person-circle"></i> {{ user.first_name }} <span class="badge text-bg-light border">{{ user.get_rol_display }}</span>
+          </a>
+          <ul class="dropdown-menu dropdown-menu-end">
+            <li><span class="dropdown-item-text small text-muted">{{ user.delegacion|default:"Todas las delegaciones" }}{% if user.cargo %} · {{ user.cargo }}{% endif %}</span></li>
+            <li><a class="dropdown-item" href="{% url 'core:cambiar_password' %}">Cambiar contraseña</a></li>
+            <li><form method="post" action="{% url 'core:logout' %}">{% csrf_token %}<button class="dropdown-item">Cerrar sesión</button></form></li>
+          </ul>
+        </li>
+      </ul>
+    </div>
+  </div>
+</nav>
+{% endif %}
+<main id="contenido" class="container-fluid px-3 px-lg-4 py-4">
+  {% for m in messages %}
+  <div class="alert alert-{% if m.tags == 'error' %}danger{% else %}{{ m.tags }}{% endif %} alert-dismissible fade show" role="alert">
+    {{ m }}<button type="button" class="btn-close" data-bs-dismiss="alert" aria-label="Cerrar"></button>
+  </div>
+  {% endfor %}
+  {% block contenido %}{% endblock %}
+</main>
+<footer class="sgr-footer text-center pb-4">SGR v{{ SGR_VERSION }} · Delegaciones Municipales · Datos de demostración ficticios</footer>
+<script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/js/bootstrap.bundle.min.js" integrity="sha384-YvpcrYf0tY3lHB60NNkmXc5s9fDVZLESaAA55NDzOxhy9GkcIdslK1eN7N6jIeHz" crossorigin="anonymous"></script>
+<script src="{% static 'js/sgr.js' %}"></script>
+{% block scripts %}{% endblock %}
+</body>
+</html>

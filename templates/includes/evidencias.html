@@ -1,0 +1,30 @@
+{% comment %}Galería de evidencias + formulario de carga. Variables: evidencias, puede_subir, url_subir, evidencia_form, volver{% endcomment %}
+<div class="card mb-3">
+  <div class="card-header d-flex justify-content-between align-items-center">
+    <span><i class="bi bi-paperclip"></i> Evidencias ({{ evidencias|length }})</span>
+  </div>
+  <div class="card-body">
+    {% if evidencias %}
+    <div class="d-flex flex-wrap gap-3 mb-3">
+      {% for ev in evidencias %}
+      <a href="{% url 'gestion:evidencia_ver' ev.pk %}" target="_blank" rel="noopener" class="text-decoration-none text-center small" style="width:96px">
+        {% if ev.es_imagen %}<img class="miniatura" src="{% url 'gestion:evidencia_ver' ev.pk %}" alt="Evidencia: {{ ev.descripcion|default:ev.nombre_original }}" loading="lazy">
+        {% else %}<div class="miniatura d-flex align-items-center justify-content-center bg-light"><i class="bi bi-file-earmark-pdf fs-2 text-danger"></i></div>{% endif %}
+        <div class="text-truncate text-muted" title="{{ ev.nombre_original }}">{{ ev.descripcion|default:ev.nombre_original }}</div>
+        <div class="text-muted" style="font-size:.7rem">{{ ev.subida_en|date:"d-m-Y H:i" }}</div>
+      </a>
+      {% endfor %}
+    </div>
+    {% else %}<p class="text-muted small">Aún no hay evidencias adjuntas.</p>{% endif %}
+    {% if puede_subir %}
+    <form method="post" enctype="multipart/form-data" action="{{ url_subir }}" class="row g-2 align-items-end">{% csrf_token %}
+      <input type="hidden" name="volver" value="{{ volver }}">
+      <div class="col-md-5"><label class="form-label small fw-semibold" for="ev-archivo">Archivo (JPG, PNG o PDF, máx. 5 MB)</label>
+        <input id="ev-archivo" class="form-control" type="file" name="archivo" accept="image/*,.pdf" capture="environment" required></div>
+      <div class="col-md-5"><label class="form-label small fw-semibold" for="ev-desc">Descripción</label>
+        <input id="ev-desc" class="form-control" name="descripcion" maxlength="150" placeholder="Ej.: foto de la reunión"></div>
+      <div class="col-md-2"><button class="btn btn-outline-primary w-100"><i class="bi bi-upload"></i> Adjuntar</button></div>
+    </form>
+    {% endif %}
+  </div>
+</div>

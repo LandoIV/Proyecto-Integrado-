@@ -1,0 +1,14 @@
+Auditoría de dependencias con pip-audit (base de datos de vulnerabilidades PyPI/OSV) · 04-12-2026
+Comando: pip-audit -r requirements.txt
+
+1) Antes de la corrección (pillow==11.3.0)
+   Found 76 known vulnerabilities in 1 package
+   pillow 11.3.0 · 76 avisos (PYSEC/CVE/GHSA) · versión con todas las correcciones: 13.0.0
+   Resto de las dependencias (Django 5.2.20, psycopg 3.2.13, whitenoise 6.12.0, tzdata, gunicorn): sin avisos.
+
+2) Corrección aplicada
+   requirements.txt: pillow==11.3.0 -> pillow==13.0.0
+   python manage.py test: Ran 76 tests, OK (ver resultado_pruebas.txt)
+
+3) Después de la corrección
+   No known vulnerabilities found

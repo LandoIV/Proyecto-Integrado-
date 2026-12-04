@@ -1,0 +1,27 @@
+{% extends "base.html" %}
+{% block titulo %}{% if c %}Editar compromiso{% else %}Nuevo compromiso{% endif %}{% endblock %}
+{% block contenido %}
+<div class="row justify-content-center"><div class="col-12 col-xl-9">
+<h1 class="titulo-pagina mb-3">{% if c %}Editar <span class="codigo">{{ c.codigo }}</span>{% else %}Nuevo compromiso en el Tubo{% endif %}</h1>
+<form method="post" novalidate>{% csrf_token %}
+{% if form.non_field_errors %}<div class="alert alert-danger">{% for e in form.non_field_errors %}{{ e }}<br>{% endfor %}</div>{% endif %}
+{{ form.version }}
+<div class="card mb-3"><div class="card-header">Solicitud</div><div class="card-body"><div class="row">
+  <div class="col-12">{% include "includes/campo.html" with campo=form.descripcion %}</div>
+  <div class="col-md-4">{% include "includes/campo.html" with campo=form.origen %}</div>
+  <div class="col-md-8">{% include "includes/campo.html" with campo=form.territorio %}</div>
+  <div class="col-md-5">{% include "includes/campo.html" with campo=form.solicitante_nombre %}</div>
+  <div class="col-md-3">{% include "includes/campo.html" with campo=form.solicitante_rut %}</div>
+  <div class="col-md-4">{% include "includes/campo.html" with campo=form.solicitante_telefono %}</div>
+</div></div></div>
+<div class="card mb-3"><div class="card-header">Compromiso</div><div class="card-body"><div class="row">
+  <div class="col-md-5">{% include "includes/campo.html" with campo=form.responsable %}</div>
+  <div class="col-md-3">{% include "includes/campo.html" with campo=form.fecha_compromiso %}</div>
+  <div class="col-md-4">{% include "includes/campo.html" with campo=form.area_apoyo %}</div>
+  <div class="col-12">{% include "includes/campo.html" with campo=form.item %}</div>
+  <div class="col-12">{% include "includes/campo.html" with campo=form.observaciones %}</div>
+</div></div></div>
+<div class="d-flex gap-2"><button class="btn btn-primary btn-grande">Guardar</button>
+  <a class="btn btn-outline-secondary btn-grande" href="{% if c %}{% url 'gestion:compromiso' c.pk %}{% else %}{% url 'gestion:tubo' %}{% endif %}">Cancelar</a></div>
+</form></div></div>
+{% endblock %}

@@ -1,0 +1,51 @@
+{% extends "base.html" %}{% load sgr %}
+{% block titulo %}Validar registros{% endblock %}
+{% block contenido %}
+<h1 class="titulo-pagina">Bandeja de validación</h1>
+<div class="subtitulo mb-3">Registros pendientes de su ámbito. Nadie valida sus propios registros; lo aprobado queda inmutable.</div>
+<ul class="nav nav-tabs" role="tablist">
+  <li class="nav-item" role="presentation"><button class="nav-link active" data-bs-toggle="tab" data-bs-target="#tab-act" type="button" role="tab">Actividades <span class="badge text-bg-warning">{{ actividades|length }}</span></button></li>
+  <li class="nav-item" role="presentation"><button class="nav-link" data-bs-toggle="tab" data-bs-target="#tab-comp" type="button" role="tab">Compromisos realizados <span class="badge text-bg-warning">{{ compromisos|length }}</span></button></li>
+</ul>
+<div class="tab-content card border-top-0 rounded-top-0">
+  <div class="tab-pane fade show active" id="tab-act" role="tabpanel">
+    <div class="table-responsive"><table class="table mb-0">
+      <thead><tr><th>Código</th><th>Funcionario</th><th>Fecha</th><th>Actividad</th><th>Evid.</th><th style="min-width:330px">Decisión</th></tr></thead>
+      <tbody>{% for a in actividades %}
+      <tr>
+        <td><a class="codigo" href="{% url 'gestion:actividad' a.pk %}">{{ a.codigo }}</a></td>
+        <td>{{ a.funcionario.get_full_name }}</td><td class="text-nowrap">{{ a.fecha|date:"d-m-Y" }}</td>
+        <td><div>{{ a.descripcion|truncatechars:70 }}</div><div class="small text-muted">{{ a.item }}</div>
+          {% if a.motivo_sin_puntaje %}<div class="small text-warning-emphasis"><i class="bi bi-exclamation-triangle"></i> {{ a.motivo_sin_puntaje }}</div>{% endif %}</td>
+        <td>{% with n=a.evidencias.all|length %}{% if n %}<span class="badge text-bg-light border"><i class="bi bi-paperclip"></i> {{ n }}</span>{% else %}<span class="text-muted small">—</span>{% endif %}{% endwith %}</td>
+        <td><form method="post" action="{% url 'gestion:actividad_validar' a.pk %}" class="d-flex gap-1">{% csrf_token %}
+          <input type="hidden" name="volver" value="{{ request.get_full_path }}">
+          <select name="estado" class="form-select form-select-sm" style="max-width:150px" aria-label="Decisión">
+            <option value="APROBADA">Aprobar</option><option value="RECHAZADA">Rechazar</option><option value="ANTECEDENTES">Pedir antecedentes</option></select>
+          <input name="observacion" class="form-control form-control-sm" placeholder="Observación" maxlength="250" aria-label="Observación">
+          <button class="btn btn-sm btn-primary">OK</button></form></td>
+      </tr>
+      {% empty %}<tr><td colspan="6" class="text-center text-muted py-4"><i class="bi bi-check2-all"></i> No hay actividades pendientes.</td></tr>{% endfor %}</tbody>
+    </table></div>
+  </div>
+  <div class="tab-pane fade" id="tab-comp" role="tabpanel">
+    <div class="table-responsive"><table class="table mb-0">
+      <thead><tr><th>Código</th><th>Responsable</th><th>Realizado</th><th>Compromiso</th><th>Evid.</th><th style="min-width:330px">Decisión</th></tr></thead>
+      <tbody>{% for c in compromisos %}
+      <tr>
+        <td><a class="codigo" href="{% url 'gestion:compromiso' c.pk %}">{{ c.codigo }}</a></td>
+        <td>{{ c.responsable.get_full_name }}</td><td>{{ c.fecha_realizado|date:"d-m-Y"|default:"—" }}</td>
+        <td>{{ c.descripcion|truncatechars:70 }}<div class="small text-muted">{{ c.solicitante_nombre }}</div></td>
+        <td>{% with n=c.evidencias.all|length %}{% if n %}<span class="badge text-bg-light border"><i class="bi bi-paperclip"></i> {{ n }}</span>{% else %}<span class="text-muted small">—</span>{% endif %}{% endwith %}</td>
+        <td><form method="post" action="{% url 'gestion:compromiso_validar' c.pk %}" class="d-flex gap-1">{% csrf_token %}
+          <input type="hidden" name="volver" value="{{ request.get_full_path }}">
+          <select name="estado" class="form-select form-select-sm" style="max-width:150px" aria-label="Decisión">
+            <option value="APROBADA">Aprobar</option><option value="RECHAZADA">Rechazar</option><option value="ANTECEDENTES">Pedir antecedentes</option></select>
+          <input name="observacion" class="form-control form-control-sm" placeholder="Observación" maxlength="250" aria-label="Observación">
+          <button class="btn btn-sm btn-primary">OK</button></form></td>
+      </tr>
+      {% empty %}<tr><td colspan="6" class="text-center text-muted py-4"><i class="bi bi-check2-all"></i> No hay compromisos por validar.</td></tr>{% endfor %}</tbody>
+    </table></div>
+  </div>
+</div>
+{% endblock %}

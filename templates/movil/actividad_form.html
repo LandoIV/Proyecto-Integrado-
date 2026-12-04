@@ -1,0 +1,10 @@
+{% extends "movil/base_movil.html" %}
+{% block titulo %}Registrar actividad{% endblock %}
+{% block encabezado %}Registrar actividad{% endblock %}
+{% block contenido %}
+<p class="small text-muted">Incluya nombre y teléfono del usuario atendido para que la actividad sume a su meta.</p>
+<form method="post" enctype="multipart/form-data" novalidate>{% csrf_token %}
+  {% include "includes/form.html" %}
+  <button class="btn btn-primary btn-grande w-100">Registrar</button>
+</form>
+{% endblock %}

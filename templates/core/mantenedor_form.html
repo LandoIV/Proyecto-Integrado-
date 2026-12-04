@@ -1,0 +1,11 @@
+{% extends "base.html" %}
+{% block titulo %}{{ m.titulo }}{% endblock %}
+{% block contenido %}
+<div class="row justify-content-center"><div class="col-12 col-lg-7">
+<h1 class="titulo-pagina mb-3">{% if instancia %}Editar{% else %}Nuevo registro{% endif %} · {{ m.titulo }}</h1>
+<div class="card"><div class="card-body">
+  <form method="post" novalidate>{% csrf_token %}{% include "includes/form.html" %}
+    <div class="d-flex gap-2"><button class="btn btn-primary">Guardar</button><a class="btn btn-outline-secondary" href="{% url 'core:mantenedor' m.slug %}">Cancelar</a></div>
+  </form>
+</div></div></div></div>
+{% endblock %}

@@ -1,0 +1,92 @@
+/* SGR · Identidad visual municipal: rojo institucional usado con moderación, alto contraste y legibilidad. */
+:root {
+  --sgr-rojo: #b3121b;
+  --sgr-rojo-oscuro: #8c0e15;
+  --sgr-rojo-suave: #fbeaeb;
+  --sgr-gris: #f4f5f7;
+  --sgr-texto: #1f2328;
+  --bs-primary: #b3121b;
+  --bs-primary-rgb: 179, 18, 27;
+  --bs-link-color: #8c0e15;
+  --bs-link-color-rgb: 140, 14, 21;
+  --bs-link-hover-color: #5e090e;
+  --bs-body-font-family: system-ui, -apple-system, "Segoe UI", Roboto, "Helvetica Neue", Arial, sans-serif;
+}
+body { background: var(--sgr-gris); color: var(--sgr-texto); }
+.btn-primary { --bs-btn-bg: var(--sgr-rojo); --bs-btn-border-color: var(--sgr-rojo); --bs-btn-hover-bg: var(--sgr-rojo-oscuro);
+  --bs-btn-hover-border-color: var(--sgr-rojo-oscuro); --bs-btn-active-bg: var(--sgr-rojo-oscuro); --bs-btn-disabled-bg: var(--sgr-rojo); }
+.btn-outline-primary { --bs-btn-color: var(--sgr-rojo); --bs-btn-border-color: var(--sgr-rojo); --bs-btn-hover-bg: var(--sgr-rojo);
+  --bs-btn-hover-border-color: var(--sgr-rojo); --bs-btn-active-bg: var(--sgr-rojo-oscuro); }
+.text-primary { color: var(--sgr-rojo) !important; }
+.bg-primary { background-color: var(--sgr-rojo) !important; }
+.form-control:focus, .form-select:focus, .form-check-input:focus { border-color: #e0767c; box-shadow: 0 0 0 .2rem rgba(179,18,27,.2); }
+.form-check-input:checked { background-color: var(--sgr-rojo); border-color: var(--sgr-rojo); }
+.page-link { color: var(--sgr-rojo-oscuro); }
+.active > .page-link { background: var(--sgr-rojo); border-color: var(--sgr-rojo); }
+
+.sgr-nav { background: #fff; border-bottom: 3px solid var(--sgr-rojo); }
+.sgr-nav .navbar-brand { font-weight: 700; color: var(--sgr-rojo); }
+.sgr-nav .navbar-brand small { font-weight: 400; color: #555; font-size: .75rem; display: block; line-height: 1; }
+.sgr-nav .nav-link { color: #333; }
+.sgr-nav .nav-link.active, .sgr-nav .nav-link:hover { color: var(--sgr-rojo); }
+
+.card { border: 0; box-shadow: 0 1px 2px rgba(0,0,0,.06), 0 1px 6px rgba(0,0,0,.04); }
+.card-header { background: #fff; font-weight: 600; }
+.kpi { font-size: 1.9rem; font-weight: 700; line-height: 1.1; }
+.kpi-label { font-size: .8rem; color: #5c636a; text-transform: uppercase; letter-spacing: .03em; }
+.titulo-pagina { font-size: 1.35rem; font-weight: 700; margin: 0; }
+.subtitulo { color: #5c636a; font-size: .9rem; }
+
+.semaforo { display: inline-flex; align-items: center; gap: .4rem; font-weight: 600; }
+.semaforo::before { content: ""; width: .8rem; height: .8rem; border-radius: 50%; background: currentColor; }
+.semaforo-verde { color: #1a7f37; }
+.semaforo-ambar { color: #b26b00; }
+.semaforo-rojo { color: #c4111b; }
+.fila-vencida { background: #fff4f4 !important; }
+.table > :not(caption) > * > * { vertical-align: middle; }
+.table thead th { font-size: .8rem; text-transform: uppercase; letter-spacing: .02em; color: #5c636a; background: #fafafa; }
+.miniatura { width: 84px; height: 84px; object-fit: cover; border-radius: .4rem; border: 1px solid #ddd; }
+.barra-progreso { height: .55rem; }
+.codigo { font-family: ui-monospace, SFMono-Regular, Consolas, monospace; font-size: .85rem; }
+footer.sgr-footer { color: #6c757d; font-size: .8rem; }
+.skip-link { position: absolute; left: -999px; } .skip-link:focus { left: 1rem; top: .5rem; z-index: 2000; background: #fff; padding: .4rem .8rem; }
+
+/* ---------- App móvil ---------- */
+.movil body, body.movil { padding-bottom: 76px; background: #fff; }
+.movil-top { background: var(--sgr-rojo); color: #fff; padding: .8rem 1rem; position: sticky; top: 0; z-index: 10; }
+.movil-top h1 { font-size: 1.1rem; margin: 0; font-weight: 700; }
+.movil-nav { position: fixed; bottom: 0; left: 0; right: 0; background: #fff; border-top: 1px solid #ddd; display: flex; z-index: 20; }
+.movil-nav a { flex: 1; text-align: center; padding: .5rem 0 .6rem; color: #555; text-decoration: none; font-size: .72rem; }
+.movil-nav a i { display: block; font-size: 1.35rem; }
+.movil-nav a.activo { color: var(--sgr-rojo); font-weight: 600; }
+.tarjeta-compromiso { border: 1px solid #e3e3e3; border-left: 4px solid #adb5bd; border-radius: .5rem; padding: .7rem .8rem; margin-bottom: .6rem;
+  display: block; color: inherit; text-decoration: none; }
+.tarjeta-compromiso.vencido { border-left-color: var(--sgr-rojo); background: #fff7f7; }
+.tarjeta-compromiso.REALIZADO { border-left-color: #1a7f37; }
+.tarjeta-compromiso.EN_PROCESO { border-left-color: #0d6efd; }
+.btn-grande { padding: .85rem 1rem; font-size: 1.05rem; }
+
+/* ---------- Dashboard: medidores, barra segmentada y estado (semáforo) ---------- */
+:root { --st-bueno: #0aac23; --st-alerta: #fbb315; --st-critico: #dc3c3d;
+  --ord-1: #84b9f3; --ord-2: #338ced; --ord-3: #1b64be; --ord-4: #0e3d7e; --serie-1: #257de0; }
+.cifra-heroe { font-size: 3rem; font-weight: 700; line-height: 1; letter-spacing: -.02em; }
+.estado-chip { display: inline-flex; align-items: center; gap: .35rem; font-weight: 600; font-size: .9rem; padding: .2rem .6rem;
+  border-radius: 999px; background: #f1f3f5; color: var(--sgr-texto); }
+.estado-chip i { font-size: 1rem; }
+.estado-chip.verde i { color: var(--st-bueno); } .estado-chip.ambar i { color: #c98a00; } .estado-chip.rojo i { color: var(--st-critico); }
+.medidor { position: relative; height: 10px; background: #eceef0; border-radius: 4px; }
+.medidor > .relleno { position: absolute; inset: 0 auto 0 0; border-radius: 4px; background: var(--serie-1); }
+.medidor > .relleno.verde { background: var(--st-bueno); } .medidor > .relleno.ambar { background: var(--st-alerta); } .medidor > .relleno.rojo { background: var(--st-critico); }
+.medidor > .marca { position: absolute; top: -4px; bottom: -4px; width: 2px; background: #1f2328; }
+.medidor > .marca.esperado { background: #1f2328; } .medidor > .marca.meta { background: #6c757d; }
+.lista-medidores .fila { display: grid; grid-template-columns: minmax(160px, 1.4fr) 2fr minmax(150px, auto); gap: .9rem; align-items: center;
+  padding: .55rem 0; border-bottom: 1px solid #f0f0f0; }
+.lista-medidores .fila:last-child { border-bottom: 0; }
+@media (max-width: 767px) { .lista-medidores .fila { grid-template-columns: 1fr; gap: .3rem; } }
+.barra-segmentada { display: flex; height: 22px; border-radius: 4px; overflow: hidden; gap: 2px; background: #fff; }
+.barra-segmentada > span { display: block; min-width: 3px; }
+.leyenda { display: flex; flex-wrap: wrap; gap: .4rem 1rem; font-size: .82rem; color: #5c636a; }
+.leyenda .muestra { display: inline-block; width: 10px; height: 10px; border-radius: 2px; margin-right: .3rem; vertical-align: -1px; }
+.leyenda .linea { display: inline-block; width: 18px; border-top: 2px dashed #1f2328; margin-right: .3rem; vertical-align: 3px; }
+.leyenda .linea.punteada { border-top-style: dotted; border-color: #8c0e15; }
+.contenedor-grafico { position: relative; width: 100%; }

@@ -1,0 +1,42 @@
+{% extends "base.html" %}{% load sgr %}
+{% block titulo %}{{ a.codigo }}{% endblock %}
+{% block contenido %}
+<div class="d-flex flex-wrap justify-content-between align-items-start gap-2 mb-3">
+  <div><a class="small" href="{% url 'gestion:actividades' %}"><i class="bi bi-arrow-left"></i> Actividades</a>
+    <h1 class="titulo-pagina mt-1"><span class="codigo fs-5">{{ a.codigo }}</span> · {{ a.descripcion }}</h1>
+    <div class="mt-1"><span class="badge text-bg-{{ a.estado|clase_estado }}">{{ a.get_estado_display }}</span>
+      {% if a.pondera %}<span class="badge text-bg-success"><i class="bi bi-check2"></i> Suma a la meta</span>{% endif %}
+      {% if not a.editable %}<span class="badge text-bg-dark"><i class="bi bi-lock"></i> Aprobada: no se puede modificar</span>{% endif %}</div></div>
+  {% if puede_editar %}<a class="btn btn-outline-primary" href="{% url 'gestion:actividad_editar' a.pk %}"><i class="bi bi-pencil"></i> Editar</a>{% endif %}
+</div>
+{% if a.motivo_sin_puntaje %}<div class="alert alert-warning"><i class="bi bi-exclamation-triangle"></i> Esta actividad no suma puntaje: {{ a.motivo_sin_puntaje }}</div>{% endif %}
+{% if a.observacion_validacion %}<div class="alert alert-info"><strong>Observación de {{ a.validado_por.get_full_name|default:"validación" }}:</strong> {{ a.observacion_validacion }}</div>{% endif %}
+<div class="row g-3">
+  <div class="col-lg-7">
+    <div class="card mb-3"><div class="card-body"><dl class="row mb-0">
+      <dt class="col-sm-4">Funcionario</dt><dd class="col-sm-8">{{ a.funcionario.get_full_name }} · {{ a.funcionario.delegacion }}</dd>
+      <dt class="col-sm-4">Fecha</dt><dd class="col-sm-8">{{ a.fecha|date:"l d-m-Y" }}</dd>
+      <dt class="col-sm-4">Ítem de meta</dt><dd class="col-sm-8">{{ a.item }}</dd>
+      <dt class="col-sm-4">Acción realizada</dt><dd class="col-sm-8">{{ a.accion }}</dd>
+      <dt class="col-sm-4">Naturaleza</dt><dd class="col-sm-8">{{ a.get_naturaleza_display }}</dd>
+      <dt class="col-sm-4">Usuario atendido</dt><dd class="col-sm-8">{{ a.contacto_nombre|default:"—" }} {% if a.contacto_telefono %}· {{ a.contacto_telefono }}{% endif %}{% if a.usuario_es_delegado %} <span class="badge text-bg-secondary">Es el delegado</span>{% endif %}</dd>
+      <dt class="col-sm-4">Tipo de atención</dt><dd class="col-sm-8">{{ a.subtipo|default:"—" }}</dd>
+      <dt class="col-sm-4">Organización</dt><dd class="col-sm-8">{{ a.organizacion|default:"—" }}</dd>
+      <dt class="col-sm-4">Registrada</dt><dd class="col-sm-8">{{ a.creado_en|date:"d-m-Y H:i" }}</dd>
+      {% if a.validado_por %}<dt class="col-sm-4">Validada por</dt><dd class="col-sm-8">{{ a.validado_por.get_full_name }} · {{ a.validado_en|date:"d-m-Y H:i" }}</dd>{% endif %}
+      {% if a.compromiso %}<dt class="col-sm-4">En el Tubo</dt><dd class="col-sm-8"><a class="codigo" href="{% url 'gestion:compromiso' a.compromiso.pk %}">{{ a.compromiso.codigo }}</a></dd>{% endif %}
+    </dl></div></div>
+    {% url 'gestion:evidencia_subir' 'actividad' a.pk as url_subir %}
+    {% include "includes/evidencias.html" with evidencias=a.evidencias.all puede_subir=puede_editar url_subir=url_subir volver=request.path %}
+  </div>
+  <div class="col-lg-5">
+    {% if validacion_form %}
+    <div class="card border-start border-4 border-warning"><div class="card-header"><i class="bi bi-patch-check"></i> Validar actividad</div><div class="card-body">
+      <form method="post" action="{% url 'gestion:actividad_validar' a.pk %}" novalidate>{% csrf_token %}
+        {% include "includes/form.html" with form=validacion_form %}<button class="btn btn-primary w-100">Registrar decisión</button></form>
+      <div class="form-text mt-2">Una vez aprobada, la actividad queda bloqueada y suma al cumplimiento del funcionario.</div>
+    </div></div>
+    {% endif %}
+  </div>
+</div>
+{% endblock %}

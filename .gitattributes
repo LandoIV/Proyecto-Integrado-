@@ -1,0 +1,8 @@
+# Normaliza finales de línea: los scripts de despliegue se ejecutan en Linux y necesitan LF.
+* text=auto
+*.sh text eol=lf
+Dockerfile text eol=lf
+*.pdf binary
+*.pptx binary
+*.png binary
+*.jpg binary

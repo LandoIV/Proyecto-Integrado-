@@ -1,0 +1,77 @@
+/* Estilo de impresión de los documentos del SGR (A4). */
+@page { size: A4; margin: 22mm 20mm 20mm 22mm; }
+:root { --rojo: #b3121b; --texto: #1f2328; --gris: #5c636a; --borde: #d8dbe0; --fondo: #f6f7f9; }
+* { box-sizing: border-box; }
+body { font-family: "Segoe UI", system-ui, Arial, sans-serif; color: var(--texto); font-size: 10.5pt; line-height: 1.5; margin: 0; }
+h1, h2, h3, h4 { line-height: 1.25; color: var(--texto); }
+h1 { font-size: 20pt; margin: 0 0 6mm; color: var(--rojo); break-before: page; }
+h1.sin-salto { break-before: avoid; }
+h2 { font-size: 14pt; margin: 8mm 0 3mm; border-bottom: 1px solid var(--borde); padding-bottom: 1.5mm; break-after: avoid; }
+h3 { font-size: 11.5pt; margin: 6mm 0 2mm; break-after: avoid; }
+h4 { font-size: 10.5pt; margin: 4mm 0 1mm; break-after: avoid; }
+p { margin: 0 0 3mm; text-align: justify; }
+ul, ol { margin: 0 0 3mm; padding-left: 6mm; }
+li { margin-bottom: 1mm; }
+code, .codigo { font-family: Consolas, "Cascadia Mono", monospace; font-size: 9pt; background: var(--fondo); padding: 0 1mm; border-radius: 2px; }
+pre { font-family: Consolas, monospace; font-size: 8.6pt; background: var(--fondo); border: 1px solid var(--borde); border-radius: 3px;
+  padding: 3mm; white-space: pre-wrap; break-inside: avoid; margin: 0 0 3mm; }
+table { width: 100%; border-collapse: collapse; margin: 0 0 4mm; font-size: 9.2pt; break-inside: auto; }
+th, td { border: 1px solid var(--borde); padding: 1.4mm 2mm; vertical-align: top; text-align: left; }
+th { background: #f1f2f4; font-weight: 600; }
+tr { break-inside: avoid; }
+td.num, th.num { text-align: right; white-space: nowrap; }
+.ok { color: #1a7f37; font-weight: 600; } .obs { color: #9a6700; font-weight: 600; }
+figure { margin: 2mm 0 5mm; break-inside: avoid; text-align: center; }
+figure img { max-width: 100%; border: 1px solid var(--borde); border-radius: 3px; }
+figure img.movil { max-height: 120mm; width: auto; }
+figcaption { font-size: 8.8pt; color: var(--gris); margin-top: 1.5mm; }
+.fila-figuras { display: flex; gap: 4mm; justify-content: center; align-items: flex-start; }
+.fila-figuras figure { flex: 1; }
+.nota { border-left: 3px solid var(--rojo); background: #fbeaeb; padding: 2.5mm 3.5mm; margin: 0 0 4mm; break-inside: avoid; }
+.caja { border: 1px solid var(--borde); border-radius: 3px; padding: 3mm 4mm; margin: 0 0 4mm; break-inside: avoid; }
+.completar { background: #fff3bf; padding: 0 1mm; }
+/* Portada */
+.portada { height: 250mm; display: flex; flex-direction: column; justify-content: space-between; }
+.portada .franja { height: 6mm; background: var(--rojo); }
+.portada .institucion { font-size: 11pt; color: var(--gris); margin-top: 8mm; }
+.portada .titulo { font-size: 26pt; font-weight: 700; color: var(--texto); line-height: 1.15; margin: 0 0 4mm; }
+.portada .subtitulo { font-size: 14pt; color: var(--rojo); font-weight: 600; }
+.portada .datos { font-size: 10.5pt; border-top: 1px solid var(--borde); padding-top: 5mm; }
+.portada .datos td { border: 0; padding: .8mm 0; } .portada .datos td:first-child { color: var(--gris); width: 45mm; }
+/* Índice */
+.indice ol { list-style: none; padding-left: 0; } .indice ol ol { padding-left: 6mm; }
+.indice li { margin: 1.2mm 0; } .indice a { color: var(--texto); text-decoration: none; }
+.indice > ol > li > a { font-weight: 600; }
+/* Diagrama de arquitectura */
+.arq { display: grid; grid-template-columns: repeat(3, 1fr); gap: 3mm; margin: 2mm 0 5mm; font-size: 9pt; break-inside: avoid; }
+.arq div { border: 1px solid var(--borde); border-radius: 3px; padding: 2.5mm; background: #fff; }
+.arq .t { font-weight: 700; color: var(--rojo); display: block; margin-bottom: 1mm; }
+.arq .ancho { grid-column: 1 / -1; background: var(--fondo); text-align: center; }
+/* Barras simples (resultados) */
+.barra { display: inline-block; height: 3mm; background: #257de0; border-radius: 1px; vertical-align: middle; }
+.barra.p95 { background: #0e3d7e; }
+td.sin-corte { white-space: nowrap; }
+/* Flujo de proceso (cajas encadenadas) */
+.flujo { display: flex; gap: 3mm; align-items: stretch; margin: 2mm 0 5mm; break-inside: avoid; }
+.flujo div { flex: 1; border: 1px solid var(--borde); border-radius: 3px; padding: 2mm; font-size: 8.4pt; background: #fff; position: relative; }
+.flujo div b { display: block; color: var(--rojo); font-size: 8.4pt; margin-bottom: .5mm; }
+.flujo div:not(:last-child)::after { content: "›"; position: absolute; right: -2.6mm; top: 38%; color: var(--gris); font-weight: 700; }
+/* Cronograma anual */
+table.gantt { font-size: 8.4pt; }
+.gantt th, .gantt td { text-align: center; padding: 1mm .8mm; }
+.gantt th:first-child, .gantt td:first-child { text-align: left; width: 44%; }
+.gantt td.x { background: #257de0; color: #fff; }
+.gantt td.h { background: #0e3d7e; color: #fff; font-weight: 700; }
+.gantt td.z { background: repeating-linear-gradient(45deg, #d8dbe0 0 2px, #fff 2px 5px); }
+.gantt tr.grupo td { background: #f1f2f4; font-weight: 600; text-align: left; }
+.muestra { display: inline-block; width: 9mm; height: 3mm; vertical-align: middle; border: 1px solid var(--borde); margin: 0 1mm 0 3mm; }
+/* Matriz RACI */
+table.raci td, table.raci th { text-align: center; }
+table.raci td:first-child, table.raci th:first-child { text-align: left; }
+.sin-corte-tabla { break-inside: avoid; }
+h1 { break-after: avoid; }
+.flujo { flex-wrap: wrap; }
+.flujo div { flex: 1 1 22%; }
+.flujo div:nth-child(4n)::after { content: ""; }
+thead { display: table-header-group; break-after: avoid; }
+thead tr { break-after: avoid; }
